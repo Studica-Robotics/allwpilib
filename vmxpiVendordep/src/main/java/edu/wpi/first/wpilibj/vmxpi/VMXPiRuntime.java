@@ -13,7 +13,7 @@ import com.kauailabs.vmx.VMXPi;
 import java.math.BigInteger;
 
 /** Process-wide VMXPi SDK access. */
-final class VMXPiRuntime {
+public final class VMXPiRuntime {
   private static VMXPi s_vmx;
   private static int s_i2cResource = -1;
   private static boolean s_i2cInitialized;
@@ -22,14 +22,14 @@ final class VMXPiRuntime {
 
   private VMXPiRuntime() {}
 
-  static synchronized VMXPi getVMXPi() {
+  public static synchronized VMXPi getVMXPi() {
     if (s_vmx == null) {
       s_vmx = new VMXPi(true, (short) 50);
     }
     return s_vmx;
   }
 
-  static synchronized int getI2CResource() {
+  public static synchronized int getI2CResource() {
     if (s_i2cInitialized) {
       return s_i2cResource;
     }
@@ -51,7 +51,7 @@ final class VMXPiRuntime {
     return s_i2cResource;
   }
 
-  static synchronized long getCANReceiveStream() {
+  public static synchronized long getCANReceiveStream() {
     if (s_canInitialized) {
       return s_canStream;
     }
@@ -69,7 +69,7 @@ final class VMXPiRuntime {
     return s_canStream;
   }
 
-  static long getTimestampBaseTime() {
+  public static long getTimestampBaseTime() {
     VMXPi vmx = getVMXPi();
     if (vmx == null || !vmx.IsOpen()) {
       return 0L;
