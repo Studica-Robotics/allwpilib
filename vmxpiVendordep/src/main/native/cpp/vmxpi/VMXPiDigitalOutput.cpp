@@ -62,6 +62,17 @@ void VMXPiDigitalOutput::Toggle() {
   Set(!Get());
 }
 
+void VMXPiDigitalOutput::PulseMicroseconds(int microseconds) {
+  if (m_vmx && m_vmx->IsOpen() &&
+      !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
+    VMXErrorCode error = 0;
+    if (!m_vmx->io.DIO_Pulse(
+            m_resource, true, static_cast<uint32_t>(microseconds), &error)) {
+      vmxpi::LogError("DigitalOutput Pulse", error);
+    }
+  }
+}
+
 int VMXPiDigitalOutput::GetChannel() const {
   return m_channel;
 }

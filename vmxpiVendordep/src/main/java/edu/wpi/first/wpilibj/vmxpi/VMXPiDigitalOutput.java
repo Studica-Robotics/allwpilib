@@ -51,6 +51,12 @@ public class VMXPiDigitalOutput implements AutoCloseable {
     set(!get());
   }
 
+  public void pulseMicroseconds(int microseconds) {
+    if (m_resource >= 0) {
+      m_vmx.getIO().DIO_Pulse(m_resource, true, microseconds, new int[1]);
+    }
+  }
+
   public int getChannel() {
     return m_channel;
   }

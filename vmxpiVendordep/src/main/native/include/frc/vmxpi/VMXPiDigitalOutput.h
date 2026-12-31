@@ -23,6 +23,7 @@ class VMXPiDigitalOutput {
   void Set(bool value);
   bool Get() const;
   void Toggle();
+  void PulseMicroseconds(int microseconds);
   int GetChannel() const;
 
  private:
