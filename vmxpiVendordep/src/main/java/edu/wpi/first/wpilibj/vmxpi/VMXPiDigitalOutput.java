@@ -4,33 +4,62 @@
 
 package edu.wpi.first.wpilibj.vmxpi;
 
-/** VMXPiDigitalOutput driver skeleton for VMXPi. */
+import com.kauailabs.vmx.DIOConfig;
+import com.kauailabs.vmx.VMXChannelCapability;
+import com.kauailabs.vmx.VMXChannelInfo;
+import com.kauailabs.vmx.VMXIO;
+import com.kauailabs.vmx.VMXPi;
+
+/** VMXPiDigitalOutput driver for VMXPi digital output channels. */
 public class VMXPiDigitalOutput implements AutoCloseable {
   private final int m_channel;
+  private final VMXPi m_vmx;
+  private int m_resource = -1;
 
-  /** Creates a new VMXPiDigitalOutput. */
   public VMXPiDigitalOutput(int channel) {
     m_channel = channel;
+    m_vmx = VMXPiRuntime.getVMXPi();
+    if (!m_vmx.IsOpen()) {
+      return;
+    }
+    VMXIO io = m_vmx.getIO();
+    DIOConfig config = new DIOConfig(DIOConfig.OutputMode.PUSHPULL);
+    short[] handle = new short[1];
+    int[] error = new int[1];
+    if (io.ActivateSinglechannelResource(
+        new VMXChannelInfo((short) m_channel, VMXChannelCapability.DigitalOutput),
+        config, handle, error)) {
+      m_resource = Short.toUnsignedInt(handle[0]);
+    }
   }
 
   public void set(boolean value) {
-    throw new UnsupportedOperationException("VMXPiDigitalOutput.set not implemented");
+    if (m_resource >= 0) {
+      m_vmx.getIO().DIO_Set(m_resource, value, new int[1]);
+    }
   }
 
   public boolean get() {
-    throw new UnsupportedOperationException("VMXPiDigitalOutput.get not implemented");
+    boolean[] value = new boolean[1];
+    if (m_resource >= 0) {
+      m_vmx.getIO().DIO_Get(m_resource, value, new int[1]);
+    }
+    return value[0];
   }
 
   public void toggle() {
-    throw new UnsupportedOperationException("VMXPiDigitalOutput.toggle not implemented");
+    set(!get());
   }
 
   public int getChannel() {
-    throw new UnsupportedOperationException("VMXPiDigitalOutput.getChannel not implemented");
+    return m_channel;
   }
 
   @Override
   public void close() {
-    // TODO: release hardware resources
+    if (m_resource >= 0) {
+      m_vmx.getIO().DeallocateResource(m_resource, new int[1]);
+      m_resource = -1;
+    }
   }
 }

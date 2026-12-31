@@ -4,204 +4,202 @@
 
 #include <frc/vmxpi/VMXPiIMU.h>
 
-#include <stdexcept>
+#include <frc/vmxpi/detail/VMXPiRuntime.h>
 
 namespace frc {
 
-VMXPiIMU::VMXPiIMU() {
-  // TODO: initialize hardware
-}
+VMXPiIMU::VMXPiIMU() : m_vmx{vmxpi::GetSharedVMXPi()} {}
 
 double VMXPiIMU::GetYaw() const {
-  throw std::runtime_error("VMXPiIMU::GetYaw not implemented");
+  return m_vmx->ahrs.GetYaw();
 }
 
 double VMXPiIMU::GetPitch() const {
-  throw std::runtime_error("VMXPiIMU::GetPitch not implemented");
+  return m_vmx->ahrs.GetPitch();
 }
 
 double VMXPiIMU::GetRoll() const {
-  throw std::runtime_error("VMXPiIMU::GetRoll not implemented");
+  return m_vmx->ahrs.GetRoll();
 }
 
 double VMXPiIMU::GetCompassHeading() const {
-  throw std::runtime_error("VMXPiIMU::GetCompassHeading not implemented");
+  return m_vmx->ahrs.GetCompassHeading();
 }
 
 double VMXPiIMU::GetFusedHeading() const {
-  throw std::runtime_error("VMXPiIMU::GetFusedHeading not implemented");
+  return m_vmx->ahrs.GetFusedHeading();
 }
 
 double VMXPiIMU::GetAngle() const {
-  throw std::runtime_error("VMXPiIMU::GetAngle not implemented");
+  return m_vmx->ahrs.GetAngle();
 }
 
 double VMXPiIMU::GetRate() const {
-  throw std::runtime_error("VMXPiIMU::GetRate not implemented");
+  return m_vmx->ahrs.GetRate();
 }
 
 void VMXPiIMU::ZeroYaw() {
-  throw std::runtime_error("VMXPiIMU::ZeroYaw not implemented");
+  m_vmx->ahrs.ZeroYaw();
 }
 
 void VMXPiIMU::Reset() {
-  throw std::runtime_error("VMXPiIMU::Reset not implemented");
+  m_vmx->ahrs.Reset();
 }
 
 bool VMXPiIMU::IsConnected() const {
-  throw std::runtime_error("VMXPiIMU::IsConnected not implemented");
+  return m_vmx->ahrs.IsConnected();
 }
 
 bool VMXPiIMU::IsCalibrating() const {
-  throw std::runtime_error("VMXPiIMU::IsCalibrating not implemented");
+  return m_vmx->ahrs.IsCalibrating();
 }
 
 int VMXPiIMU::GetByteCount() const {
-  throw std::runtime_error("VMXPiIMU::GetByteCount not implemented");
+  return static_cast<int>(m_vmx->ahrs.GetByteCount());
 }
 
 int VMXPiIMU::GetUpdateCount() const {
-  throw std::runtime_error("VMXPiIMU::GetUpdateCount not implemented");
+  return static_cast<int>(m_vmx->ahrs.GetUpdateCount());
 }
 
 bool VMXPiIMU::IsMoving() const {
-  throw std::runtime_error("VMXPiIMU::IsMoving not implemented");
+  return m_vmx->ahrs.IsMoving();
 }
 
 bool VMXPiIMU::IsRotating() const {
-  throw std::runtime_error("VMXPiIMU::IsRotating not implemented");
+  return m_vmx->ahrs.IsRotating();
 }
 
 bool VMXPiIMU::IsMagneticDisturbance() const {
-  throw std::runtime_error("VMXPiIMU::IsMagneticDisturbance not implemented");
+  return m_vmx->ahrs.IsMagneticDisturbance();
 }
 
 bool VMXPiIMU::IsMagnetometerCalibrated() const {
-  throw std::runtime_error("VMXPiIMU::IsMagnetometerCalibrated not implemented");
+  return m_vmx->ahrs.IsMagnetometerCalibrated();
 }
 
 double VMXPiIMU::GetQuaternionW() const {
-  throw std::runtime_error("VMXPiIMU::GetQuaternionW not implemented");
+  return m_vmx->ahrs.GetQuaternionW();
 }
 
 double VMXPiIMU::GetQuaternionX() const {
-  throw std::runtime_error("VMXPiIMU::GetQuaternionX not implemented");
+  return m_vmx->ahrs.GetQuaternionX();
 }
 
 double VMXPiIMU::GetQuaternionY() const {
-  throw std::runtime_error("VMXPiIMU::GetQuaternionY not implemented");
+  return m_vmx->ahrs.GetQuaternionY();
 }
 
 double VMXPiIMU::GetQuaternionZ() const {
-  throw std::runtime_error("VMXPiIMU::GetQuaternionZ not implemented");
+  return m_vmx->ahrs.GetQuaternionZ();
 }
 
 double VMXPiIMU::GetWorldLinearAccelX() const {
-  throw std::runtime_error("VMXPiIMU::GetWorldLinearAccelX not implemented");
+  return m_vmx->ahrs.GetWorldLinearAccelX();
 }
 
 double VMXPiIMU::GetWorldLinearAccelY() const {
-  throw std::runtime_error("VMXPiIMU::GetWorldLinearAccelY not implemented");
+  return m_vmx->ahrs.GetWorldLinearAccelY();
 }
 
 double VMXPiIMU::GetWorldLinearAccelZ() const {
-  throw std::runtime_error("VMXPiIMU::GetWorldLinearAccelZ not implemented");
+  return m_vmx->ahrs.GetWorldLinearAccelZ();
 }
 
 double VMXPiIMU::GetVelocityX() const {
-  throw std::runtime_error("VMXPiIMU::GetVelocityX not implemented");
+  return m_vmx->ahrs.GetVelocityX();
 }
 
 double VMXPiIMU::GetVelocityY() const {
-  throw std::runtime_error("VMXPiIMU::GetVelocityY not implemented");
+  return m_vmx->ahrs.GetVelocityY();
 }
 
 double VMXPiIMU::GetVelocityZ() const {
-  throw std::runtime_error("VMXPiIMU::GetVelocityZ not implemented");
+  return m_vmx->ahrs.GetVelocityZ();
 }
 
 double VMXPiIMU::GetDisplacementX() const {
-  throw std::runtime_error("VMXPiIMU::GetDisplacementX not implemented");
+  return m_vmx->ahrs.GetDisplacementX();
 }
 
 double VMXPiIMU::GetDisplacementY() const {
-  throw std::runtime_error("VMXPiIMU::GetDisplacementY not implemented");
+  return m_vmx->ahrs.GetDisplacementY();
 }
 
 double VMXPiIMU::GetDisplacementZ() const {
-  throw std::runtime_error("VMXPiIMU::GetDisplacementZ not implemented");
+  return m_vmx->ahrs.GetDisplacementZ();
 }
 
 void VMXPiIMU::ResetDisplacement() {
-  throw std::runtime_error("VMXPiIMU::ResetDisplacement not implemented");
+  m_vmx->ahrs.ResetDisplacement();
 }
 
 double VMXPiIMU::GetRawGyroX() const {
-  throw std::runtime_error("VMXPiIMU::GetRawGyroX not implemented");
+  return m_vmx->ahrs.GetRawGyroX();
 }
 
 double VMXPiIMU::GetRawGyroY() const {
-  throw std::runtime_error("VMXPiIMU::GetRawGyroY not implemented");
+  return m_vmx->ahrs.GetRawGyroY();
 }
 
 double VMXPiIMU::GetRawGyroZ() const {
-  throw std::runtime_error("VMXPiIMU::GetRawGyroZ not implemented");
+  return m_vmx->ahrs.GetRawGyroZ();
 }
 
 double VMXPiIMU::GetRawAccelX() const {
-  throw std::runtime_error("VMXPiIMU::GetRawAccelX not implemented");
+  return m_vmx->ahrs.GetRawAccelX();
 }
 
 double VMXPiIMU::GetRawAccelY() const {
-  throw std::runtime_error("VMXPiIMU::GetRawAccelY not implemented");
+  return m_vmx->ahrs.GetRawAccelY();
 }
 
 double VMXPiIMU::GetRawAccelZ() const {
-  throw std::runtime_error("VMXPiIMU::GetRawAccelZ not implemented");
+  return m_vmx->ahrs.GetRawAccelZ();
 }
 
 double VMXPiIMU::GetRawMagX() const {
-  throw std::runtime_error("VMXPiIMU::GetRawMagX not implemented");
+  return m_vmx->ahrs.GetRawMagX();
 }
 
 double VMXPiIMU::GetRawMagY() const {
-  throw std::runtime_error("VMXPiIMU::GetRawMagY not implemented");
+  return m_vmx->ahrs.GetRawMagY();
 }
 
 double VMXPiIMU::GetRawMagZ() const {
-  throw std::runtime_error("VMXPiIMU::GetRawMagZ not implemented");
+  return m_vmx->ahrs.GetRawMagZ();
 }
 
 double VMXPiIMU::GetBarometricPressure() const {
-  throw std::runtime_error("VMXPiIMU::GetBarometricPressure not implemented");
+  return m_vmx->ahrs.GetBarometricPressure();
 }
 
 double VMXPiIMU::GetAltitude() const {
-  throw std::runtime_error("VMXPiIMU::GetAltitude not implemented");
+  return m_vmx->ahrs.GetAltitude();
 }
 
 double VMXPiIMU::GetPressure() const {
-  throw std::runtime_error("VMXPiIMU::GetPressure not implemented");
+  return m_vmx->ahrs.GetPressure();
 }
 
 double VMXPiIMU::GetTempC() const {
-  throw std::runtime_error("VMXPiIMU::GetTempC not implemented");
+  return m_vmx->ahrs.GetTempC();
 }
 
 bool VMXPiIMU::IsAltitudeValid() const {
-  throw std::runtime_error("VMXPiIMU::IsAltitudeValid not implemented");
+  return m_vmx->ahrs.IsAltitudeValid();
 }
 
 int VMXPiIMU::GetActualUpdateRate() const {
-  throw std::runtime_error("VMXPiIMU::GetActualUpdateRate not implemented");
+  return m_vmx->ahrs.GetActualUpdateRate();
 }
 
 int VMXPiIMU::GetRequestedUpdateRate() const {
-  throw std::runtime_error("VMXPiIMU::GetRequestedUpdateRate not implemented");
+  return m_vmx->ahrs.GetRequestedUpdateRate();
 }
 
 void VMXPiIMU::Stop() {
-  throw std::runtime_error("VMXPiIMU::Stop not implemented");
+  m_vmx->ahrs.Stop();
 }
 
 }  // namespace frc

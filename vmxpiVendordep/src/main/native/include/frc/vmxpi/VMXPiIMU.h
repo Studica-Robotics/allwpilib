@@ -5,10 +5,13 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+
+#include <VMXPi.h>
 
 namespace frc {
 
-/// VMXPiIMU driver skeleton for VMXPi.
+/// VMXPiIMU driver for the VMXPi onboard navX-compatible IMU.
 class VMXPiIMU {
  public:
   VMXPiIMU();
@@ -63,6 +66,7 @@ class VMXPiIMU {
   void Stop();
 
  private:
+  std::shared_ptr<VMXPi> m_vmx;
 };
 
 }  // namespace frc

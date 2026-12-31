@@ -4,207 +4,206 @@
 
 package edu.wpi.first.wpilibj.vmxpi;
 
-/** VMXPiIMU driver skeleton for VMXPi. */
-public class VMXPiIMU implements AutoCloseable {
-  /** Creates a new VMXPiIMU. */
+import com.kauailabs.vmx.AHRS;
+import com.kauailabs.vmx.VMXPi;
+
+/** VMXPiIMU driver for the VMXPi onboard navX-compatible IMU. */
+public class VMXPiIMU {
+  private final VMXPi m_vmx;
+
   public VMXPiIMU() {
-    // TODO: initialize hardware
+    m_vmx = VMXPiRuntime.getVMXPi();
   }
 
   public double getYaw() {
-    throw new UnsupportedOperationException("VMXPiIMU.getYaw not implemented");
+    return m_vmx.getAHRS().GetYaw();
   }
 
   public double getPitch() {
-    throw new UnsupportedOperationException("VMXPiIMU.getPitch not implemented");
+    return m_vmx.getAHRS().GetPitch();
   }
 
   public double getRoll() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRoll not implemented");
+    return m_vmx.getAHRS().GetRoll();
   }
 
   public double getCompassHeading() {
-    throw new UnsupportedOperationException("VMXPiIMU.getCompassHeading not implemented");
+    return m_vmx.getAHRS().GetCompassHeading();
   }
 
   public double getFusedHeading() {
-    throw new UnsupportedOperationException("VMXPiIMU.getFusedHeading not implemented");
+    return m_vmx.getAHRS().GetFusedHeading();
   }
 
   public double getAngle() {
-    throw new UnsupportedOperationException("VMXPiIMU.getAngle not implemented");
+    return m_vmx.getAHRS().GetAngle();
   }
 
   public double getRate() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRate not implemented");
-  }
-
-  public void zeroYaw() {
-    throw new UnsupportedOperationException("VMXPiIMU.zeroYaw not implemented");
-  }
-
-  public void reset() {
-    throw new UnsupportedOperationException("VMXPiIMU.reset not implemented");
-  }
-
-  public boolean isConnected() {
-    throw new UnsupportedOperationException("VMXPiIMU.isConnected not implemented");
-  }
-
-  public boolean isCalibrating() {
-    throw new UnsupportedOperationException("VMXPiIMU.isCalibrating not implemented");
-  }
-
-  public int getByteCount() {
-    throw new UnsupportedOperationException("VMXPiIMU.getByteCount not implemented");
-  }
-
-  public int getUpdateCount() {
-    throw new UnsupportedOperationException("VMXPiIMU.getUpdateCount not implemented");
-  }
-
-  public boolean isMoving() {
-    throw new UnsupportedOperationException("VMXPiIMU.isMoving not implemented");
-  }
-
-  public boolean isRotating() {
-    throw new UnsupportedOperationException("VMXPiIMU.isRotating not implemented");
-  }
-
-  public boolean isMagneticDisturbance() {
-    throw new UnsupportedOperationException("VMXPiIMU.isMagneticDisturbance not implemented");
-  }
-
-  public boolean isMagnetometerCalibrated() {
-    throw new UnsupportedOperationException("VMXPiIMU.isMagnetometerCalibrated not implemented");
+    return m_vmx.getAHRS().GetRate();
   }
 
   public double getQuaternionW() {
-    throw new UnsupportedOperationException("VMXPiIMU.getQuaternionW not implemented");
+    return m_vmx.getAHRS().GetQuaternionW();
   }
 
   public double getQuaternionX() {
-    throw new UnsupportedOperationException("VMXPiIMU.getQuaternionX not implemented");
+    return m_vmx.getAHRS().GetQuaternionX();
   }
 
   public double getQuaternionY() {
-    throw new UnsupportedOperationException("VMXPiIMU.getQuaternionY not implemented");
+    return m_vmx.getAHRS().GetQuaternionY();
   }
 
   public double getQuaternionZ() {
-    throw new UnsupportedOperationException("VMXPiIMU.getQuaternionZ not implemented");
+    return m_vmx.getAHRS().GetQuaternionZ();
   }
 
   public double getWorldLinearAccelX() {
-    throw new UnsupportedOperationException("VMXPiIMU.getWorldLinearAccelX not implemented");
+    return m_vmx.getAHRS().GetWorldLinearAccelX();
   }
 
   public double getWorldLinearAccelY() {
-    throw new UnsupportedOperationException("VMXPiIMU.getWorldLinearAccelY not implemented");
+    return m_vmx.getAHRS().GetWorldLinearAccelY();
   }
 
   public double getWorldLinearAccelZ() {
-    throw new UnsupportedOperationException("VMXPiIMU.getWorldLinearAccelZ not implemented");
+    return m_vmx.getAHRS().GetWorldLinearAccelZ();
   }
 
   public double getVelocityX() {
-    throw new UnsupportedOperationException("VMXPiIMU.getVelocityX not implemented");
+    return m_vmx.getAHRS().GetVelocityX();
   }
 
   public double getVelocityY() {
-    throw new UnsupportedOperationException("VMXPiIMU.getVelocityY not implemented");
+    return m_vmx.getAHRS().GetVelocityY();
   }
 
   public double getVelocityZ() {
-    throw new UnsupportedOperationException("VMXPiIMU.getVelocityZ not implemented");
+    return m_vmx.getAHRS().GetVelocityZ();
   }
 
   public double getDisplacementX() {
-    throw new UnsupportedOperationException("VMXPiIMU.getDisplacementX not implemented");
+    return m_vmx.getAHRS().GetDisplacementX();
   }
 
   public double getDisplacementY() {
-    throw new UnsupportedOperationException("VMXPiIMU.getDisplacementY not implemented");
+    return m_vmx.getAHRS().GetDisplacementY();
   }
 
   public double getDisplacementZ() {
-    throw new UnsupportedOperationException("VMXPiIMU.getDisplacementZ not implemented");
-  }
-
-  public void resetDisplacement() {
-    throw new UnsupportedOperationException("VMXPiIMU.resetDisplacement not implemented");
+    return m_vmx.getAHRS().GetDisplacementZ();
   }
 
   public double getRawGyroX() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawGyroX not implemented");
+    return m_vmx.getAHRS().GetRawGyroX();
   }
 
   public double getRawGyroY() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawGyroY not implemented");
+    return m_vmx.getAHRS().GetRawGyroY();
   }
 
   public double getRawGyroZ() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawGyroZ not implemented");
+    return m_vmx.getAHRS().GetRawGyroZ();
   }
 
   public double getRawAccelX() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawAccelX not implemented");
+    return m_vmx.getAHRS().GetRawAccelX();
   }
 
   public double getRawAccelY() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawAccelY not implemented");
+    return m_vmx.getAHRS().GetRawAccelY();
   }
 
   public double getRawAccelZ() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawAccelZ not implemented");
+    return m_vmx.getAHRS().GetRawAccelZ();
   }
 
   public double getRawMagX() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawMagX not implemented");
+    return m_vmx.getAHRS().GetRawMagX();
   }
 
   public double getRawMagY() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawMagY not implemented");
+    return m_vmx.getAHRS().GetRawMagY();
   }
 
   public double getRawMagZ() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRawMagZ not implemented");
+    return m_vmx.getAHRS().GetRawMagZ();
   }
 
   public double getBarometricPressure() {
-    throw new UnsupportedOperationException("VMXPiIMU.getBarometricPressure not implemented");
+    return m_vmx.getAHRS().GetBarometricPressure();
   }
 
   public double getAltitude() {
-    throw new UnsupportedOperationException("VMXPiIMU.getAltitude not implemented");
+    return m_vmx.getAHRS().GetAltitude();
   }
 
   public double getPressure() {
-    throw new UnsupportedOperationException("VMXPiIMU.getPressure not implemented");
+    return m_vmx.getAHRS().GetPressure();
   }
 
   public double getTempC() {
-    throw new UnsupportedOperationException("VMXPiIMU.getTempC not implemented");
+    return m_vmx.getAHRS().GetTempC();
+  }
+
+  public boolean isConnected() {
+    return m_vmx.getAHRS().IsConnected();
+  }
+
+  public boolean isCalibrating() {
+    return m_vmx.getAHRS().IsCalibrating();
+  }
+
+  public boolean isMoving() {
+    return m_vmx.getAHRS().IsMoving();
+  }
+
+  public boolean isRotating() {
+    return m_vmx.getAHRS().IsRotating();
+  }
+
+  public boolean isMagneticDisturbance() {
+    return m_vmx.getAHRS().IsMagneticDisturbance();
+  }
+
+  public boolean isMagnetometerCalibrated() {
+    return m_vmx.getAHRS().IsMagnetometerCalibrated();
   }
 
   public boolean isAltitudeValid() {
-    throw new UnsupportedOperationException("VMXPiIMU.isAltitudeValid not implemented");
+    return m_vmx.getAHRS().IsAltitudeValid();
   }
 
   public int getActualUpdateRate() {
-    throw new UnsupportedOperationException("VMXPiIMU.getActualUpdateRate not implemented");
+    return (int) m_vmx.getAHRS().GetActualUpdateRate();
   }
 
   public int getRequestedUpdateRate() {
-    throw new UnsupportedOperationException("VMXPiIMU.getRequestedUpdateRate not implemented");
+    return (int) m_vmx.getAHRS().GetRequestedUpdateRate();
+  }
+
+  public int getByteCount() {
+    return (int) m_vmx.getAHRS().GetByteCount();
+  }
+
+  public int getUpdateCount() {
+    return (int) m_vmx.getAHRS().GetUpdateCount();
+  }
+
+  public void zeroYaw() {
+    m_vmx.getAHRS().ZeroYaw();
+  }
+
+  public void reset() {
+    m_vmx.getAHRS().Reset();
+  }
+
+  public void resetDisplacement() {
+    m_vmx.getAHRS().ResetDisplacement();
   }
 
   public void stop() {
-    throw new UnsupportedOperationException("VMXPiIMU.stop not implemented");
-  }
-
-  @Override
-  public void close() {
-    // TODO: release hardware resources
+    m_vmx.getAHRS().Stop();
   }
 }

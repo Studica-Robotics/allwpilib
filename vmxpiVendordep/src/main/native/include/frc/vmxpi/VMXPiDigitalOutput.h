@@ -5,13 +5,20 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+
+#include <VMXPi.h>
 
 namespace frc {
 
-/// VMXPiDigitalOutput driver skeleton for VMXPi.
+/// VMXPiDigitalOutput driver for VMXPi digital output channels.
 class VMXPiDigitalOutput {
  public:
   explicit VMXPiDigitalOutput(int channel);
+  ~VMXPiDigitalOutput();
+
+  VMXPiDigitalOutput(const VMXPiDigitalOutput&) = delete;
+  VMXPiDigitalOutput& operator=(const VMXPiDigitalOutput&) = delete;
 
   void Set(bool value);
   bool Get() const;
@@ -20,6 +27,8 @@ class VMXPiDigitalOutput {
 
  private:
   int m_channel;
+  std::shared_ptr<VMXPi> m_vmx;
+  VMXResourceHandle m_resource;
 };
 
 }  // namespace frc

@@ -5,13 +5,20 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+
+#include <VMXPi.h>
 
 namespace frc {
 
-/// VMXPiAnalogInput driver skeleton for VMXPi.
+/// VMXPiAnalogInput driver for VMXPi analog input channels.
 class VMXPiAnalogInput {
  public:
-  VMXPiAnalogInput(int channel);
+  explicit VMXPiAnalogInput(int channel);
+  ~VMXPiAnalogInput();
+
+  VMXPiAnalogInput(const VMXPiAnalogInput&) = delete;
+  VMXPiAnalogInput& operator=(const VMXPiAnalogInput&) = delete;
 
   int GetValue() const;
   int GetAverageValue() const;
@@ -25,6 +32,10 @@ class VMXPiAnalogInput {
 
  private:
   int m_channel;
+  std::shared_ptr<VMXPi> m_vmx;
+  VMXResourceHandle m_resource;
+  int m_averageBits = 9;
+  int m_oversampleBits = 0;
 };
 
 }  // namespace frc

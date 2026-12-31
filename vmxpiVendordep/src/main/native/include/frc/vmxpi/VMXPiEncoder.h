@@ -5,13 +5,20 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+
+#include <VMXPi.h>
 
 namespace frc {
 
-/// VMXPiEncoder driver skeleton for VMXPi.
+/// VMXPiEncoder driver for quadrature encoders on VMXPi.
 class VMXPiEncoder {
  public:
   VMXPiEncoder(int aChannel, int bChannel, bool reverseDirection = false);
+  ~VMXPiEncoder();
+
+  VMXPiEncoder(const VMXPiEncoder&) = delete;
+  VMXPiEncoder& operator=(const VMXPiEncoder&) = delete;
 
   int Get() const;
   int GetRaw() const;
@@ -29,6 +36,10 @@ class VMXPiEncoder {
   int m_aChannel;
   int m_bChannel;
   bool m_reverseDirection;
+  double m_distancePerPulse = 1.0;
+  double m_minRate = 0.0;
+  std::shared_ptr<VMXPi> m_vmx;
+  VMXResourceHandle m_resource;
 };
 
 }  // namespace frc

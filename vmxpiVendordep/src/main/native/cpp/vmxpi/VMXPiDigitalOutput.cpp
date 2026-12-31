@@ -4,27 +4,66 @@
 
 #include <frc/vmxpi/VMXPiDigitalOutput.h>
 
-#include <stdexcept>
+#include <frc/vmxpi/detail/VMXPiRuntime.h>
+
+#include <VMXErrors.h>
+#include <VMXResourceConfig.h>
 
 namespace frc {
 
-VMXPiDigitalOutput::VMXPiDigitalOutput(int channel) : m_channel{channel} {
+VMXPiDigitalOutput::VMXPiDigitalOutput(int channel)
+    : m_channel{channel},
+      m_vmx{vmxpi::GetSharedVMXPi()},
+      m_resource{CREATE_VMX_RESOURCE_HANDLE(VMXResourceType::Undefined,
+                                            INVALID_VMX_RESOURCE_INDEX)} {
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return;
+  }
+  VMXErrorCode error = 0;
+  DIOConfig config(DIOConfig::OutputMode::PUSHPULL);
+  if (!m_vmx->io.ActivateSinglechannelResource(
+          VMXChannelInfo(static_cast<VMXChannelIndex>(m_channel),
+                         VMXChannelCapability::DigitalOutput),
+          &config, m_resource, &error)) {
+    vmxpi::LogError("DigitalOutput activation", error);
+  }
 }
 
-void VMXPiDigitalOutput::Set(bool) {
-  throw std::runtime_error("VMXPiDigitalOutput::Set not implemented");
+VMXPiDigitalOutput::~VMXPiDigitalOutput() {
+  if (m_vmx && m_vmx->IsOpen() && !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
+    VMXErrorCode error = 0;
+    m_vmx->io.DeallocateResource(m_resource, &error);
+  }
+}
+
+void VMXPiDigitalOutput::Set(bool value) {
+  if (m_vmx && m_vmx->IsOpen() &&
+      !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
+    VMXErrorCode error = 0;
+    if (!m_vmx->io.DIO_Set(m_resource, value, &error)) {
+      vmxpi::LogError("DigitalOutput Set", error);
+    }
+  }
 }
 
 bool VMXPiDigitalOutput::Get() const {
-  throw std::runtime_error("VMXPiDigitalOutput::Get not implemented");
+  bool value = false;
+  if (m_vmx && m_vmx->IsOpen() &&
+      !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
+    VMXErrorCode error = 0;
+    if (!m_vmx->io.DIO_Get(m_resource, value, &error)) {
+      vmxpi::LogError("DigitalOutput Get", error);
+    }
+  }
+  return value;
 }
 
 void VMXPiDigitalOutput::Toggle() {
-  throw std::runtime_error("VMXPiDigitalOutput::Toggle not implemented");
+  Set(!Get());
 }
 
 int VMXPiDigitalOutput::GetChannel() const {
-  throw std::runtime_error("VMXPiDigitalOutput::GetChannel not implemented");
+  return m_channel;
 }
 
 }  // namespace frc

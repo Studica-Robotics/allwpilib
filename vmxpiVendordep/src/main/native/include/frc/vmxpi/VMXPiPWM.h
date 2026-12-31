@@ -5,13 +5,20 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+
+#include <VMXPi.h>
 
 namespace frc {
 
-/// VMXPiPWM driver skeleton for VMXPi.
+/// VMXPiPWM driver for VMXPi PWM generator outputs.
 class VMXPiPWM {
  public:
   explicit VMXPiPWM(int channel);
+  ~VMXPiPWM();
+
+  VMXPiPWM(const VMXPiPWM&) = delete;
+  VMXPiPWM& operator=(const VMXPiPWM&) = delete;
 
   void SetSpeed(double speed);
   double GetSpeed() const;
@@ -26,6 +33,12 @@ class VMXPiPWM {
 
  private:
   int m_channel;
+  std::shared_ptr<VMXPi> m_vmx;
+  VMXResourceHandle m_resource;
+  int m_portIndex = 0;
+  double m_speed = 0.0;
+  double m_position = 0.0;
+  int m_pulseTimeMicroseconds = 0;
 };
 
 }  // namespace frc

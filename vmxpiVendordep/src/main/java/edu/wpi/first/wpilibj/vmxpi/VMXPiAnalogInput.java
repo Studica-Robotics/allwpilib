@@ -4,53 +4,100 @@
 
 package edu.wpi.first.wpilibj.vmxpi;
 
-/** VMXPiAnalogInput driver skeleton for VMXPi. */
+import com.kauailabs.vmx.AccumulatorConfig;
+import com.kauailabs.vmx.VMXChannelCapability;
+import com.kauailabs.vmx.VMXChannelInfo;
+import com.kauailabs.vmx.VMXIO;
+import com.kauailabs.vmx.VMXPi;
+
+/** VMXPiAnalogInput driver for VMXPi analog input channels. */
 public class VMXPiAnalogInput implements AutoCloseable {
   private final int m_channel;
+  private final VMXPi m_vmx;
+  private int m_resource = -1;
+  private int m_averageBits = 9;
+  private int m_oversampleBits = 0;
 
-  /** Creates a new VMXPiAnalogInput. */
   public VMXPiAnalogInput(int channel) {
     m_channel = channel;
+    m_vmx = VMXPiRuntime.getVMXPi();
+    if (!m_vmx.IsOpen()) {
+      return;
+    }
+    VMXIO io = m_vmx.getIO();
+    AccumulatorConfig config = new AccumulatorConfig();
+    config.SetNumAverageBits((short) m_averageBits);
+    config.SetNumOversampleBits((short) m_oversampleBits);
+    short[] handle = new short[1];
+    int[] error = new int[1];
+    if (io.ActivateSinglechannelResource(
+        new VMXChannelInfo((short) m_channel, VMXChannelCapability.AccumulatorInput),
+        config, handle, error)) {
+      m_resource = Short.toUnsignedInt(handle[0]);
+    }
   }
 
   public int getValue() {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.getValue not implemented");
+    long[] value = new long[1];
+    if (m_resource >= 0) {
+      m_vmx.getIO().Accumulator_GetInstantaneousValue(m_resource, value, new int[1]);
+    }
+    return (int) value[0];
   }
 
   public int getAverageValue() {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.getAverageValue not implemented");
+    long[] value = new long[1];
+    if (m_resource >= 0) {
+      m_vmx.getIO().Accumulator_GetAverageValue(m_resource, value, new int[1]);
+    }
+    return (int) value[0];
   }
 
   public double getVoltage() {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.getVoltage not implemented");
+    long[] raw = new long[1];
+    float[] fullScale = {5.0f};
+    if (m_resource >= 0) {
+      VMXIO io = m_vmx.getIO();
+      int[] error = new int[1];
+      io.Accumulator_GetInstantaneousValue(m_resource, raw, error);
+      io.Accumulator_GetFullScaleVoltage(fullScale, error);
+    }
+    return (double) raw[0] * (double) fullScale[0] / 4095.0;
   }
 
   public double getAverageVoltage() {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.getAverageVoltage not implemented");
+    float[] voltage = new float[1];
+    if (m_resource >= 0) {
+      m_vmx.getIO().Accumulator_GetAverageVoltage(m_resource, voltage, new int[1]);
+    }
+    return voltage[0];
   }
 
   public int getChannel() {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.getChannel not implemented");
+    return m_channel;
   }
 
   public void setAverageBits(int bits) {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.setAverageBits not implemented");
+    m_averageBits = bits;
   }
 
   public int getAverageBits() {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.getAverageBits not implemented");
+    return m_averageBits;
   }
 
   public void setOversampleBits(int bits) {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.setOversampleBits not implemented");
+    m_oversampleBits = bits;
   }
 
   public int getOversampleBits() {
-    throw new UnsupportedOperationException("VMXPiAnalogInput.getOversampleBits not implemented");
+    return m_oversampleBits;
   }
 
   @Override
   public void close() {
-    // TODO: release hardware resources
+    if (m_resource >= 0) {
+      m_vmx.getIO().DeallocateResource(m_resource, new int[1]);
+      m_resource = -1;
+    }
   }
 }

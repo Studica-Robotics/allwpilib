@@ -4,13 +4,22 @@
 
 package edu.wpi.first.wpilibj.vmxpi;
 
-/** VMXPiEncoder driver skeleton for VMXPi. */
+import com.kauailabs.vmx.EncoderConfig;
+import com.kauailabs.vmx.VMXChannelCapability;
+import com.kauailabs.vmx.VMXChannelInfo;
+import com.kauailabs.vmx.VMXIO;
+import com.kauailabs.vmx.VMXPi;
+
+/** VMXPiEncoder driver for quadrature encoders on VMXPi. */
 public class VMXPiEncoder implements AutoCloseable {
   private final int m_aChannel;
   private final int m_bChannel;
   private boolean m_reverseDirection;
+  private double m_distancePerPulse = 1.0;
+  private double m_minRate = 0.0;
+  private final VMXPi m_vmx;
+  private int m_resource = -1;
 
-  /** Creates a new VMXPiEncoder. */
   public VMXPiEncoder(int aChannel, int bChannel) {
     this(aChannel, bChannel, false);
   }
@@ -19,54 +28,107 @@ public class VMXPiEncoder implements AutoCloseable {
     m_aChannel = aChannel;
     m_bChannel = bChannel;
     m_reverseDirection = reverseDirection;
+    m_vmx = VMXPiRuntime.getVMXPi();
+    if (!m_vmx.IsOpen()) {
+      return;
+    }
+    VMXIO io = m_vmx.getIO();
+    EncoderConfig config = new EncoderConfig(EncoderConfig.EncoderEdge.x4);
+    short[] handle = new short[1];
+    int[] error = new int[1];
+    if (io.ActivateDualchannelResource(
+        new VMXChannelInfo((short) m_aChannel, VMXChannelCapability.EncoderAInput),
+        new VMXChannelInfo((short) m_bChannel, VMXChannelCapability.EncoderBInput),
+        config, handle, error)) {
+      m_resource = Short.toUnsignedInt(handle[0]);
+    }
   }
 
   public int get() {
-    throw new UnsupportedOperationException("VMXPiEncoder.get not implemented");
+    int[] count = new int[1];
+    if (m_resource >= 0) {
+      m_vmx.getIO().Encoder_GetCount(m_resource, count, new int[1]);
+    }
+    return m_reverseDirection ? -count[0] : count[0];
   }
 
   public int getRaw() {
-    throw new UnsupportedOperationException("VMXPiEncoder.getRaw not implemented");
+    return get();
   }
 
   public void reset() {
-    throw new UnsupportedOperationException("VMXPiEncoder.reset not implemented");
+    if (m_resource >= 0) {
+      m_vmx.getIO().Encoder_Reset(m_resource, new int[1]);
+    }
   }
 
   public double getDistance() {
-    throw new UnsupportedOperationException("VMXPiEncoder.getDistance not implemented");
+    return (double) get() * m_distancePerPulse;
   }
 
   public double getRate() {
-    throw new UnsupportedOperationException("VMXPiEncoder.getRate not implemented");
+    if (m_resource < 0) {
+      return 0.0;
+    }
+    short[] periodUs = new short[1];
+    if (!m_vmx.getIO().Encoder_GetLastPulsePeriodMicroseconds(m_resource, periodUs, new int[1])) {
+      return 0.0;
+    }
+    int period = Short.toUnsignedInt(periodUs[0]);
+    if (period == 0) {
+      return 0.0;
+    }
+    return m_distancePerPulse / (2.0 * (double) period * 1.0e-6);
   }
 
   public boolean getStopped() {
-    throw new UnsupportedOperationException("VMXPiEncoder.getStopped not implemented");
+    if (m_resource < 0) {
+      return true;
+    }
+    short[] periodUs = new short[1];
+    if (!m_vmx.getIO().Encoder_GetLastPulsePeriodMicroseconds(m_resource, periodUs, new int[1])) {
+      return true;
+    }
+    int period = Short.toUnsignedInt(periodUs[0]);
+    if (period == 0) {
+      return true;
+    }
+    if (m_minRate <= 0.0) {
+      return false;
+    }
+    return (double) period > 1000000.0 / m_minRate;
   }
 
   public boolean getDirection() {
-    throw new UnsupportedOperationException("VMXPiEncoder.getDirection not implemented");
+    int[] direction = new int[1];
+    if (m_resource >= 0) {
+      m_vmx.getIO().Encoder_GetDirection(m_resource, direction, new int[1]);
+    }
+    boolean forward = direction[0] == VMXIO.EncoderDirection.EncoderForward.swigValue();
+    return m_reverseDirection ? !forward : forward;
   }
 
   public void setDistancePerPulse(double distancePerPulse) {
-    throw new UnsupportedOperationException("VMXPiEncoder.setDistancePerPulse not implemented");
+    m_distancePerPulse = distancePerPulse;
   }
 
   public double getDistancePerPulse() {
-    throw new UnsupportedOperationException("VMXPiEncoder.getDistancePerPulse not implemented");
+    return m_distancePerPulse;
   }
 
   public void setReverseDirection(boolean reverseDirection) {
-    throw new UnsupportedOperationException("VMXPiEncoder.setReverseDirection not implemented");
+    m_reverseDirection = reverseDirection;
   }
 
   public void setMinRate(double minRate) {
-    throw new UnsupportedOperationException("VMXPiEncoder.setMinRate not implemented");
+    m_minRate = minRate;
   }
 
   @Override
   public void close() {
-    // TODO: release hardware resources
+    if (m_resource >= 0) {
+      m_vmx.getIO().DeallocateResource(m_resource, new int[1]);
+      m_resource = -1;
+    }
   }
 }
