@@ -132,6 +132,7 @@ class VMXPiNavX : public nt::NTSendable,
 
  private:
   std::shared_ptr<VMXPi> m_vmx;
+  NavXComType m_comType = NavXComType::kMXP_UART;
   int m_port = 0;
   uint8_t m_requestedUpdateRate = 50;
   double m_angleAdjustment = 0.0;

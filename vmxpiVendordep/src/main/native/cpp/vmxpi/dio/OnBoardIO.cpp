@@ -4,8 +4,6 @@
 
 #include <memory>
 
-#include <frc/DigitalInput.h>
-#include <frc/DigitalOutput.h>
 #include <frc/Errors.h>
 #include <frc/Timer.h>
 #include <frc/vmxpi/dio/OnBoardIO.h>
@@ -14,14 +12,14 @@ using namespace frc;
 
 OnBoardIO::OnBoardIO(OnBoardIO::ChannelMode dio1, OnBoardIO::ChannelMode dio2) {
   if (dio1 == ChannelMode::INPUT) {
-    m_buttonB = std::make_unique<frc::DigitalInput>(1);
+    m_buttonB = std::make_unique<frc::VMXPiDigitalInput>(1);
   } else {
-    m_greenLed = std::make_unique<frc::DigitalOutput>(1);
+    m_greenLed = std::make_unique<frc::VMXPiDigitalOutput>(1);
   }
   if (dio2 == ChannelMode::INPUT) {
-    m_buttonC = std::make_unique<frc::DigitalInput>(2);
+    m_buttonC = std::make_unique<frc::VMXPiDigitalInput>(2);
   } else {
-    m_redLed = std::make_unique<frc::DigitalOutput>(2);
+    m_redLed = std::make_unique<frc::VMXPiDigitalOutput>(2);
   }
 }
 

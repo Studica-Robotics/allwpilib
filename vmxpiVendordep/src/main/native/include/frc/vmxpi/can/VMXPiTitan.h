@@ -175,7 +175,7 @@ namespace frc
             uint32_t GetAddress(uint32_t addressBase) const;
 
             VMXCANReceiveStreamHandle canrxhandle = 0;
-            VMXErrorCode vmxerr;
+            VMXErrorCode vmxerr = 0;
             bool Write(uint32_t address, const uint8_t* data, int32_t periodMS);
             bool Read(uint32_t address, uint8_t* data);
             /** VMX blackboard read; is_fresh=true when a new CAN frame arrived */

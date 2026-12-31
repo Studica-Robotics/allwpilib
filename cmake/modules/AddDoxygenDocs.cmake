@@ -12,6 +12,7 @@ macro(add_doxygen_docs)
         wpimath
         wpinet
         wpiutil
+        vmxpiVendordep
         xrpVendordep
     )
     foreach(dir ${dirs})

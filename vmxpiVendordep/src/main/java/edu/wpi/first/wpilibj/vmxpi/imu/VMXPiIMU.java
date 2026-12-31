@@ -4,208 +4,351 @@
 
 package edu.wpi.first.wpilibj.vmxpi.imu;
 
+import com.studica.vmx.VMXPi;
 import edu.wpi.first.wpilibj.vmxpi.VMXPiRuntime;
-
-import com.kauailabs.vmx.AHRS;
-import com.kauailabs.vmx.VMXPi;
 
 /** VMXPiIMU driver for the VMXPi onboard navX-compatible IMU. */
 public class VMXPiIMU {
   private final VMXPi m_vmx;
 
+  /** Creates a new {@link VMXPiIMU} instance. */
   public VMXPiIMU() {
     m_vmx = VMXPiRuntime.getVMXPi();
   }
 
+  /** Returns the yaw. */
   public double getYaw() {
-    return m_vmx.getAHRS().GetYaw();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetYaw();
+    }
   }
 
+  /** Returns the pitch. */
   public double getPitch() {
-    return m_vmx.getAHRS().GetPitch();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetPitch();
+    }
   }
 
+  /** Returns the roll. */
   public double getRoll() {
-    return m_vmx.getAHRS().GetRoll();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRoll();
+    }
   }
 
+  /** Returns the compass heading. */
   public double getCompassHeading() {
-    return m_vmx.getAHRS().GetCompassHeading();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetCompassHeading();
+    }
   }
 
+  /** Returns the fused heading. */
   public double getFusedHeading() {
-    return m_vmx.getAHRS().GetFusedHeading();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetFusedHeading();
+    }
   }
 
+  /** Returns the angle. */
   public double getAngle() {
-    return m_vmx.getAHRS().GetAngle();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetAngle();
+    }
   }
 
+  /** Returns the rate. */
   public double getRate() {
-    return m_vmx.getAHRS().GetRate();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRate();
+    }
   }
 
+  /** Returns the quaternion w. */
   public double getQuaternionW() {
-    return m_vmx.getAHRS().GetQuaternionW();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetQuaternionW();
+    }
   }
 
+  /** Returns the quaternion x. */
   public double getQuaternionX() {
-    return m_vmx.getAHRS().GetQuaternionX();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetQuaternionX();
+    }
   }
 
+  /** Returns the quaternion y. */
   public double getQuaternionY() {
-    return m_vmx.getAHRS().GetQuaternionY();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetQuaternionY();
+    }
   }
 
+  /** Returns the quaternion z. */
   public double getQuaternionZ() {
-    return m_vmx.getAHRS().GetQuaternionZ();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetQuaternionZ();
+    }
   }
 
+  /** Returns the world linear accel x. */
   public double getWorldLinearAccelX() {
-    return m_vmx.getAHRS().GetWorldLinearAccelX();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetWorldLinearAccelX();
+    }
   }
 
+  /** Returns the world linear accel y. */
   public double getWorldLinearAccelY() {
-    return m_vmx.getAHRS().GetWorldLinearAccelY();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetWorldLinearAccelY();
+    }
   }
 
+  /** Returns the world linear accel z. */
   public double getWorldLinearAccelZ() {
-    return m_vmx.getAHRS().GetWorldLinearAccelZ();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetWorldLinearAccelZ();
+    }
   }
 
+  /** Returns the velocity x. */
   public double getVelocityX() {
-    return m_vmx.getAHRS().GetVelocityX();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetVelocityX();
+    }
   }
 
+  /** Returns the velocity y. */
   public double getVelocityY() {
-    return m_vmx.getAHRS().GetVelocityY();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetVelocityY();
+    }
   }
 
+  /** Returns the velocity z. */
   public double getVelocityZ() {
-    return m_vmx.getAHRS().GetVelocityZ();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetVelocityZ();
+    }
   }
 
+  /** Returns the displacement x. */
   public double getDisplacementX() {
-    return m_vmx.getAHRS().GetDisplacementX();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetDisplacementX();
+    }
   }
 
+  /** Returns the displacement y. */
   public double getDisplacementY() {
-    return m_vmx.getAHRS().GetDisplacementY();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetDisplacementY();
+    }
   }
 
+  /** Returns the displacement z. */
   public double getDisplacementZ() {
-    return m_vmx.getAHRS().GetDisplacementZ();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetDisplacementZ();
+    }
   }
 
+  /** Returns the raw gyro x. */
   public double getRawGyroX() {
-    return m_vmx.getAHRS().GetRawGyroX();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawGyroX();
+    }
   }
 
+  /** Returns the raw gyro y. */
   public double getRawGyroY() {
-    return m_vmx.getAHRS().GetRawGyroY();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawGyroY();
+    }
   }
 
+  /** Returns the raw gyro z. */
   public double getRawGyroZ() {
-    return m_vmx.getAHRS().GetRawGyroZ();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawGyroZ();
+    }
   }
 
+  /** Returns the raw accel x. */
   public double getRawAccelX() {
-    return m_vmx.getAHRS().GetRawAccelX();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawAccelX();
+    }
   }
 
+  /** Returns the raw accel y. */
   public double getRawAccelY() {
-    return m_vmx.getAHRS().GetRawAccelY();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawAccelY();
+    }
   }
 
+  /** Returns the raw accel z. */
   public double getRawAccelZ() {
-    return m_vmx.getAHRS().GetRawAccelZ();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawAccelZ();
+    }
   }
 
+  /** Returns the raw mag x. */
   public double getRawMagX() {
-    return m_vmx.getAHRS().GetRawMagX();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawMagX();
+    }
   }
 
+  /** Returns the raw mag y. */
   public double getRawMagY() {
-    return m_vmx.getAHRS().GetRawMagY();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawMagY();
+    }
   }
 
+  /** Returns the raw mag z. */
   public double getRawMagZ() {
-    return m_vmx.getAHRS().GetRawMagZ();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawMagZ();
+    }
   }
 
+  /** Returns the barometric pressure. */
   public double getBarometricPressure() {
-    return m_vmx.getAHRS().GetBarometricPressure();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetBarometricPressure();
+    }
   }
 
+  /** Returns the altitude. */
   public double getAltitude() {
-    return m_vmx.getAHRS().GetAltitude();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetAltitude();
+    }
   }
 
+  /** Returns the pressure. */
   public double getPressure() {
-    return m_vmx.getAHRS().GetPressure();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetPressure();
+    }
   }
 
+  /** Returns the temp c. */
   public double getTempC() {
-    return m_vmx.getAHRS().GetTempC();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetTempC();
+    }
   }
 
+  /** Returns whether connected. */
   public boolean isConnected() {
-    return m_vmx.getAHRS().IsConnected();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().IsConnected();
+    }
   }
 
+  /** Returns whether calibrating. */
   public boolean isCalibrating() {
-    return m_vmx.getAHRS().IsCalibrating();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().IsCalibrating();
+    }
   }
 
+  /** Returns whether moving. */
   public boolean isMoving() {
-    return m_vmx.getAHRS().IsMoving();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().IsMoving();
+    }
   }
 
+  /** Returns whether rotating. */
   public boolean isRotating() {
-    return m_vmx.getAHRS().IsRotating();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().IsRotating();
+    }
   }
 
+  /** Returns whether magnetic disturbance. */
   public boolean isMagneticDisturbance() {
-    return m_vmx.getAHRS().IsMagneticDisturbance();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().IsMagneticDisturbance();
+    }
   }
 
+  /** Returns whether magnetometer calibrated. */
   public boolean isMagnetometerCalibrated() {
-    return m_vmx.getAHRS().IsMagnetometerCalibrated();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().IsMagnetometerCalibrated();
+    }
   }
 
+  /** Returns whether altitude valid. */
   public boolean isAltitudeValid() {
-    return m_vmx.getAHRS().IsAltitudeValid();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().IsAltitudeValid();
+    }
   }
 
+  /** Returns the actual update rate. */
   public int getActualUpdateRate() {
-    return (int) m_vmx.getAHRS().GetActualUpdateRate();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetActualUpdateRate();
+    }
   }
 
+  /** Returns the requested update rate. */
   public int getRequestedUpdateRate() {
-    return (int) m_vmx.getAHRS().GetRequestedUpdateRate();
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRequestedUpdateRate();
+    }
   }
 
+  /** Returns the byte count. */
   public int getByteCount() {
-    return (int) m_vmx.getAHRS().GetByteCount();
+    synchronized (VMXPiRuntime.getLock()) {
+      return (int) m_vmx.getAHRS().GetByteCount();
+    }
   }
 
+  /** Returns the update count. */
   public int getUpdateCount() {
-    return (int) m_vmx.getAHRS().GetUpdateCount();
+    synchronized (VMXPiRuntime.getLock()) {
+      return (int) m_vmx.getAHRS().GetUpdateCount();
+    }
   }
 
+  /** Performs the zero yaw operation. */
   public void zeroYaw() {
-    m_vmx.getAHRS().ZeroYaw();
+    synchronized (VMXPiRuntime.getLock()) {
+      m_vmx.getAHRS().ZeroYaw();
+    }
   }
 
+  /** Performs the reset operation. */
   public void reset() {
-    m_vmx.getAHRS().Reset();
+    synchronized (VMXPiRuntime.getLock()) {
+      m_vmx.getAHRS().Reset();
+    }
   }
 
+  /** Resets the displacement. */
   public void resetDisplacement() {
-    m_vmx.getAHRS().ResetDisplacement();
+    synchronized (VMXPiRuntime.getLock()) {
+      m_vmx.getAHRS().ResetDisplacement();
+    }
   }
 
+  /** Performs the stop operation. */
   public void stop() {
-    m_vmx.getAHRS().Stop();
+    synchronized (VMXPiRuntime.getLock()) {
+      m_vmx.getAHRS().Stop();
+    }
   }
 }

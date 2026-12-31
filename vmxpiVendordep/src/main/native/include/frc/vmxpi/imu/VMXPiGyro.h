@@ -5,8 +5,11 @@
 #pragma once
 
 #include <hal/SimDevice.h>
+#include <memory>
 #include <units/angle.h>
 #include <units/angular_velocity.h>
+
+#include <VMXPi.h>
 
 namespace frc {
 
@@ -18,8 +21,8 @@ namespace frc {
 /**
  * Use a rate gyro to return the robots heading relative to a starting position.
  *
- * This class is for the VMXPi onboard gyro, and will only work in
- * simulation/VMXPi mode. Only one instance of a VMXPiGyro is supported.
+ * This class reads the VMXPi onboard navX-compatible AHRS. In simulation it
+ * reads the "Gyro:VMXPiGyro" SimDevice when present.
  */
 class VMXPiGyro {
  public:
@@ -105,6 +108,8 @@ class VMXPiGyro {
   double m_angleXOffset = 0;
   double m_angleYOffset = 0;
   double m_angleZOffset = 0;
+
+  std::shared_ptr<VMXPi> m_vmx;
 };
 
 /** @} */

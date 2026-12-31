@@ -34,38 +34,26 @@ VMXPiColore::VMXPiColore(uint8_t canID, std::shared_ptr<VMXPi> vmx)
     : vmx_(std::move(vmx)), canID_(canID)
 {
     if (canID_ > 63u) {
-        std::printf("VMXPiColore CAN ID %u is out of range (0..63).\n", canID_);
-        std::fflush(stdout);
+        vmxpi::LogMessage("VMXPiColore", "CAN ID out of range (0..63)");
         return;
     }
     if (!vmx_ || !vmx_->IsOpen()) {
-        std::printf("VMXPiColore: VMXPi not open.\n");
-        std::fflush(stdout);
+        vmxpi::LogMessage("VMXPiColore", "VMXPi not open");
         return;
     }
 
-    /* Filter: this device only (base and CAN ID; any API). No FIFO
-     * flushes: sensors start after the Titan, and flushing TX could drop its
-     * repeating enable frame. */
-    VMXErrorCode vmxerr;
-    if (!vmx_->can.OpenReceiveStream(canrxhandle_, COLORE_BASE + canID_, 0x1FFF003Fu, 100, &vmxerr)) {
-        std::printf("VMXPiColore: Error opening CAN RX Stream (VMX error %d).\n", static_cast<int>(vmxerr));
-        std::fflush(stdout);
+    canrxhandle_ = vmxpi::GetSharedCANReceiveStream();
+    if (canrxhandle_ == 0) {
+        vmxpi::LogMessage("VMXPiColore", "shared CAN receive stream unavailable");
         return;
     }
-    if (!vmx_->can.EnableReceiveStreamBlackboard(canrxhandle_, true, &vmxerr))
-        std::printf("VMXPiColore: Error enabling Blackboard.\n");
-    if (!vmx_->can.SetMode(VMXCAN::VMXCAN_NORMAL, &vmxerr))
-        std::printf("VMXPiColore: Error setting CAN mode to Normal.\n");
 
     can_rx_stream_open_ = true;
-    std::printf("VMXPiColore driver started (CAN ID %u).\n", canID_);
-    std::fflush(stdout);
 }
 
 VMXPiColore::~VMXPiColore()
 {
-    /* Parsec: do not CloseReceiveStream — VMX-pi can end up unable to receive on the next process start. */
+    /* The receive stream is process-wide and owned by VMXPiRuntime. */
 }
 
 uint32_t VMXPiColore::GetAddress(uint32_t index) const
@@ -83,16 +71,23 @@ bool VMXPiColore::Write(uint32_t address, const uint8_t* data, size_t len, int32
     if (!can_rx_stream_open_ || len == 0u || len > 8u || data == nullptr)
         return false;
 
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     VMXCANMessage msg;
     msg.messageID = address;
     msg.setData(data, static_cast<uint8_t>(len));
-    return vmx_->can.SendMessage(msg, periodMS, nullptr);
+    VMXErrorCode error = 0;
+    if (!vmx_->can.SendMessage(msg, periodMS, &error)) {
+        vmxpi::LogError("VMXPiColore CAN send", error);
+        return false;
+    }
+    return true;
 }
 
 int VMXPiColore::Read(uint32_t address, uint8_t* data, size_t maxLen)
 {
     if (!can_rx_stream_open_ || data == nullptr || maxLen == 0u)
         return 0;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     bool already = false;
     return readBlackboard(*vmx_, canrxhandle_, address, data, maxLen, already);
 }
@@ -101,6 +96,7 @@ int VMXPiColore::ReadNew(uint32_t address, uint8_t* data, size_t maxLen)
 {
     if (!can_rx_stream_open_ || data == nullptr || maxLen == 0u)
         return 0;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     bool already = true;
     const int n = readBlackboard(*vmx_, canrxhandle_, address, data, maxLen, already);
     return already ? 0 : n;
@@ -110,6 +106,7 @@ void VMXPiColore::DumpReceiveStream(unsigned maxMessages)
 {
     if (!can_rx_stream_open_)
         return;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     const unsigned cap = maxMessages > 32u ? 32u : maxMessages;
     VMXCANTimestampedMessage msgs[32];
     uint32_t read = 0u;

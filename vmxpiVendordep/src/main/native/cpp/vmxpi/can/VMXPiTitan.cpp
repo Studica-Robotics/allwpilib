@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <utility>
 
 using namespace frc;
 
@@ -19,94 +20,44 @@ static bool UnpackRpmX100FromCanData(const uint8_t* data, float* out_rpm)
 }
 
 VMXPiTitan::VMXPiTitan(const uint8_t& canID, const uint16_t& motorFreq, const float& distPerTick, std::shared_ptr<VMXPi> vmx)
-    : vmx_(vmx)
+    : vmx_(std::move(vmx))
     , canID_(canID)
     , motorFreq_(motorFreq)
     , distPerTick_(distPerTick)
 {
-    try
-    {
-        if (vmx_->IsOpen())
-        {
-            if (!vmx_->can.OpenReceiveStream(canrxhandle, 0x0, 0x0, 100, &vmxerr))
-            {
-                printf("Error opening CAN RX Stream 0.\n");
-            }
-            else
-            {
-                printf("Opened CAN Receive Stream 0, handle:  %d\n", canrxhandle);
-                if (vmx_->can.EnableReceiveStreamBlackboard(canrxhandle, true, &vmxerr))
-                {
-                    printf("Enabled Blackboard on Stream 0.\n");
-                }
-                else
-                {
-                    printf("Error Enabling Blackboard on Stream 0.\n");
-                }
-            }
-            if (!vmx_->can.FlushRxFIFO(&vmxerr))
-            {
-                printf("Error Flushing CAN RX FIFO.\n");
-            }
-            else
-            {
-                printf("Flushed CAN RX FIFO\n");
-            }
-
-            if (!vmx_->can.FlushTxFIFO(&vmxerr))
-            {
-                printf("Error Flushing CAN TX FIFO.\n");
-            }
-            else
-            {
-                printf("Flushed CAN TX FIFO\n");
-            }
-
-            if (!vmx_->can.SetMode(VMXCAN::VMXCAN_NORMAL, &vmxerr))
-            {
-                printf("Error setting CAN Mode to Normal\n");
-            }
-            else
-            {
-                printf("Set CAN Mode to Normal.\n");
-            }
-            vmx_->time.DelayMilliseconds(20);
-        }
-        else
-        {
-            printf("Error:  Unable to open VMX Client.\n");
-            printf("\n");
-            printf("        - Is pigpio (or the system resources it requires) in use by another process?\n");
-            printf("        - Does this application have root privileges?\n");
-        }
+    distPerTick_0 = distPerTick;
+    distPerTick_1 = distPerTick;
+    distPerTick_2 = distPerTick;
+    distPerTick_3 = distPerTick;
+    if (!vmx_ || !vmx_->IsOpen()) {
+        vmxpi::LogMessage("VMXPiTitan", "VMXPi not open");
+        return;
     }
-    catch (const std::exception& ex)
-    {
-        printf("Caught exception: %s", ex.what());
+    canrxhandle = vmxpi::GetSharedCANReceiveStream();
+    if (canrxhandle == 0) {
+        vmxpi::LogMessage("VMXPiTitan", "shared CAN receive stream unavailable");
+        return;
     }
-
     if (canID > 0 && canID < 64)
     {
         if (motorFreq <= 20000)
         {
-            // ID = canID;
             uint8_t data[8] = {
                 0, static_cast<uint8_t>((motorFreq & 0xFF)), static_cast<uint8_t>((motorFreq >> 8)), 0, 0, 0, 0, 0};
             for (int i = 0; i < 4; i++)
             {
-                data[0] = i; // motor #
+                data[0] = static_cast<uint8_t>(i); // motor #
                 Write(GetAddress(VMXPI_TITAN_CONFIG_MOTOR), data, 0);
             }
-            printf("VMXPiTitan Driver Started!\n");
         }
         else
         {
-            printf("VMXPiTitan Motor Frequency %i is out of range. (0 - 20k)", motorFreq);
+            vmxpi::LogMessage("VMXPiTitan", "motor frequency out of range (0..20000)");
         }
     }
     else
     {
-        printf("VMXPiTitan CAN ID %i is out of range. (1 - 63)", canID);
+        vmxpi::LogMessage("VMXPiTitan", "CAN ID out of range (1..63)");
     }
 }
 
@@ -127,12 +78,16 @@ void VMXPiTitan::SetupEncoder(uint8_t encoder)
 
 bool VMXPiTitan::Write(uint32_t address, const uint8_t* data, int32_t periodMS)
 {
+    if (!vmx_ || !vmx_->IsOpen() || data == nullptr)
+        return false;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     VMXCANMessage msg;
     msg.dataSize = 8;
     msg.setData(data, 8);
     msg.messageID = address;
     if (!vmx_->can.SendMessage(msg, periodMS, &vmxerr))
     {
+        vmxpi::LogError("VMXPiTitan CAN send", vmxerr);
         return false;
     }
     return true;
@@ -140,39 +95,37 @@ bool VMXPiTitan::Write(uint32_t address, const uint8_t* data, int32_t periodMS)
 
 bool VMXPiTitan::Read(uint32_t address, uint8_t* data)
 {
+    if (!vmx_ || !vmx_->IsOpen() || canrxhandle == 0 || data == nullptr)
+        return false;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     VMXCANTimestampedMessage blackboard_msg;
-    bool already_retrieved;
-    uint64_t sys_timestamp; // We could allow the user to read the timestamp to in future
+    bool already_retrieved = false;
+    uint64_t sys_timestamp = 0;
     if (!vmx_->can.GetBlackboardEntry(canrxhandle, address, blackboard_msg, sys_timestamp, already_retrieved, &vmxerr))
     {
         return false;
     }
-    else
-    {
-        std::memcpy(data, blackboard_msg.data, 8);
-        return true;
-    }
+    std::memcpy(data, blackboard_msg.data, 8);
     return true;
 }
 
 bool VMXPiTitan::ReadWithFreshFlag(uint32_t address, uint8_t* data, bool& is_fresh, uint64_t* out_timestamp_us)
 {
+    if (!vmx_ || !vmx_->IsOpen() || canrxhandle == 0 || data == nullptr)
+        return false;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     VMXCANTimestampedMessage blackboard_msg;
-    uint64_t sys_timestamp;
+    uint64_t sys_timestamp = 0;
     bool already_retrieved = false;
     is_fresh = false;
     if (!vmx_->can.GetBlackboardEntry(canrxhandle, address, blackboard_msg, sys_timestamp, already_retrieved, &vmxerr))
     {
         return false;
     }
-    else
-    {
-        std::memcpy(data, blackboard_msg.data, 8);
-        if (out_timestamp_us != nullptr)
-            *out_timestamp_us = sys_timestamp;
-        is_fresh = !already_retrieved;
-        return true;
-    }
+    std::memcpy(data, blackboard_msg.data, 8);
+    if (out_timestamp_us != nullptr)
+        *out_timestamp_us = sys_timestamp;
+    is_fresh = !already_retrieved;
     return true;
 }
 
@@ -214,11 +167,7 @@ void VMXPiTitan::Enable(bool enable)
     else
     {
         VMXPiTitan::Write(GetAddress(VMXPI_TITAN_ENABLED_FLAG), data, VMXCAN_SEND_PERIOD_STOP_REPEATING);
-        for (int i = 0; i < 3; i++)
-        {
-            VMXPiTitan::Write(GetAddress(VMXPI_TITAN_DISABLED_FLAG), data, 10);
-            vmx_->time.DelayMilliseconds(50);
-        }
+        VMXPiTitan::Write(GetAddress(VMXPI_TITAN_DISABLED_FLAG), data, 100);
         for (int i = 0; i < 4; i++)
             lastDuty_[i] = 0;
     }
@@ -229,17 +178,11 @@ bool VMXPiTitan::EnsureTitanInfoCached()
     if (cached_titan_info_valid_)
         return true;
     uint8_t req[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    const int max_attempts = 4;
-    const int delay_ms = 40;
-    for (int attempt = 0; attempt < max_attempts; attempt++)
+    Write(GetAddress(VMXPI_TITAN_GET_TITAN_INFO), req, 0);
+    if (Read(GetAddress(VMXPI_TITAN_RETURN_TITAN_INFO), cached_titan_info_))
     {
-        Write(GetAddress(VMXPI_TITAN_GET_TITAN_INFO), req, 0);
-        vmx_->time.DelayMilliseconds(delay_ms);
-        if (Read(GetAddress(VMXPI_TITAN_RETURN_TITAN_INFO), cached_titan_info_))
-        {
-            cached_titan_info_valid_ = true;
-            return true;
-        }
+        cached_titan_info_valid_ = true;
+        return true;
     }
     return false;
 }
@@ -252,9 +195,10 @@ uint8_t VMXPiTitan::GetID()
 
 uint16_t VMXPiTitan::GetFrequency()
 {
-    uint8_t data[8];
-    VMXPiTitan::Read(GetAddress(VMXPI_TITAN_RETURN_MOTOR_FREQUENCY), data);
-    return data[0] + (data[1] << 8);
+    uint8_t data[8] = {0};
+    if (!VMXPiTitan::Read(GetAddress(VMXPI_TITAN_RETURN_MOTOR_FREQUENCY), data))
+        return 0;
+    return static_cast<uint16_t>(data[0] | (data[1] << 8));
 }
 
 std::string VMXPiTitan::GetFirmwareVersion()
@@ -293,9 +237,10 @@ std::string VMXPiTitan::GetHardwareVersion()
 
 float VMXPiTitan::GetControllerTemp()
 {
-    uint8_t data[8];
-    VMXPiTitan::Read(GetAddress(VMXPI_TITAN_MCU_TEMP), data);
-    return data[0] + (data[1] / 100.0);
+    uint8_t data[8] = {0};
+    if (!VMXPiTitan::Read(GetAddress(VMXPI_TITAN_MCU_TEMP), data))
+        return 0.0f;
+    return data[0] + (data[1] / 100.0f);
 }
 
 bool VMXPiTitan::GetLimitSwitch(uint8_t motor, uint8_t direction)
@@ -396,15 +341,16 @@ bool VMXPiTitan::GetRPMFresh(uint8_t motor, float& rpm, bool& is_fresh, uint64_t
 
 std::string VMXPiTitan::GetSerialNumber()
 {
-    uint8_t data1[8];
-    uint8_t data2[8];
-    uint8_t data3[8];
+    uint8_t data1[8] = {0};
+    uint8_t data2[8] = {0};
+    uint8_t data3[8] = {0};
     std::stringstream stream1;
     std::stringstream stream2;
     std::stringstream stream3;
-    VMXPiTitan::Read(GetAddress(VMXPI_TITAN_RETURN_WORD_1), data1);
-    VMXPiTitan::Read(GetAddress(VMXPI_TITAN_RETURN_WORD_2), data2);
-    VMXPiTitan::Read(GetAddress(VMXPI_TITAN_RETURN_WORD_3), data3);
+    if (!VMXPiTitan::Read(GetAddress(VMXPI_TITAN_RETURN_WORD_1), data1) ||
+        !VMXPiTitan::Read(GetAddress(VMXPI_TITAN_RETURN_WORD_2), data2) ||
+        !VMXPiTitan::Read(GetAddress(VMXPI_TITAN_RETURN_WORD_3), data3))
+        return "";
     int word1 = data1[0] + (data1[1] << 8) + (data1[2] << 16) + (data1[3] << 24);
     int word2 = data2[0] + (data2[1] << 8) + (data2[2] << 16) + (data2[3] << 24);
     int word3 = data3[0] + (data3[1] << 8) + (data3[2] << 16) + (data3[3] << 24);
@@ -419,53 +365,14 @@ std::string VMXPiTitan::GetSerialNumber()
 
 double VMXPiTitan::GetEncoderDistance(uint8_t motor)
 {
-    uint8_t data[8] = {0};
-    int32_t ticks = 0;
-    if (motor == 0)
-    {
-        VMXPiTitan::Read(GetAddress(VMXPI_TITAN_ENCODER_0), data);
-        ticks = static_cast<int32_t>(static_cast<uint32_t>(data[0]) | (static_cast<uint32_t>(data[1]) << 8) |
-                                     (static_cast<uint32_t>(data[2]) << 16) | (static_cast<uint32_t>(data[3]) << 24));
-        if (invertEncoder0)
-        {
-            ticks *= -1;
-        }
-        return ticks * distPerTick_0;
-    }
-    if (motor == 1)
-    {
-        VMXPiTitan::Read(GetAddress(VMXPI_TITAN_ENCODER_1), data);
-        ticks = static_cast<int32_t>(static_cast<uint32_t>(data[0]) | (static_cast<uint32_t>(data[1]) << 8) |
-                                     (static_cast<uint32_t>(data[2]) << 16) | (static_cast<uint32_t>(data[3]) << 24));
-        if (invertEncoder1)
-        {
-            ticks *= -1;
-        }
-        return ticks * distPerTick_1;
-    }
-    if (motor == 2)
-    {
-        VMXPiTitan::Read(GetAddress(VMXPI_TITAN_ENCODER_2), data);
-        ticks = static_cast<int32_t>(static_cast<uint32_t>(data[0]) | (static_cast<uint32_t>(data[1]) << 8) |
-                                     (static_cast<uint32_t>(data[2]) << 16) | (static_cast<uint32_t>(data[3]) << 24));
-        if (invertEncoder2)
-        {
-            ticks *= -1;
-        }
-        return ticks * distPerTick_2;
-    }
-    if (motor == 3)
-    {
-        VMXPiTitan::Read(GetAddress(VMXPI_TITAN_ENCODER_3), data);
-        ticks = static_cast<int32_t>(static_cast<uint32_t>(data[0]) | (static_cast<uint32_t>(data[1]) << 8) |
-                                     (static_cast<uint32_t>(data[2]) << 16) | (static_cast<uint32_t>(data[3]) << 24));
-        if (invertEncoder3)
-        {
-            ticks *= -1;
-        }
-        return ticks * distPerTick_3;
-    }
-    return -1;
+    if (motor > 3)
+        return -1.0;
+    double dpt = 0.0;
+    if (motor == 0) dpt = distPerTick_0;
+    else if (motor == 1) dpt = distPerTick_1;
+    else if (motor == 2) dpt = distPerTick_2;
+    else dpt = distPerTick_3;
+    return GetEncoderCount(motor) * dpt;
 }
 
 int32_t VMXPiTitan::GetEncoderCount(uint8_t motor)
@@ -547,9 +454,12 @@ void VMXPiTitan::ResetEncoder(uint8_t motor)
 
 double VMXPiTitan::GetCypherAngle(uint8_t port)
 {
+    if (port > 3)
+        return 0.0;
     uint8_t data[8] = {0};
     int index = port * 2;
-    VMXPiTitan::Read(GetAddress(VMXPI_TITAN_CYPHER_OUTPUT), data);
+    if (!VMXPiTitan::Read(GetAddress(VMXPI_TITAN_CYPHER_OUTPUT), data))
+        return 0.0;
     return ((static_cast<double>(data[index]) + (static_cast<double>(data[index + 1] << 8))) / 100.0);
 }
 
@@ -795,7 +705,7 @@ void VMXPiTitan::SetCurrentLimit(uint8_t channel, float limitAmps)
         return;
     if (limitAmps < 0.0f)
         limitAmps = 0.0f;
-    /* VMXPiTitan: send limit in 0.01A (e.g. 150 = 1.5A); firmware may need (float)limit/100.0f */
+    /* VMXPiTitan: send limit in 0.01A (e.g. 150 = 1.5A). */
     uint16_t limit_x100 = static_cast<uint16_t>(limitAmps * 100.0f);
     uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     data[0] = channel;

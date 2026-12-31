@@ -12,6 +12,7 @@ public class VMXPiLightTower implements AutoCloseable {
   private final VMXPiDigitalOutput m_yellow;
   private final VMXPiDigitalOutput m_buzzer;
 
+  /** Creates a new {@link VMXPiLightTower} instance. */
   public VMXPiLightTower(
       int continuousChannel,
       int redChannel,
@@ -23,29 +24,39 @@ public class VMXPiLightTower implements AutoCloseable {
     m_green = new VMXPiDigitalOutput(greenChannel);
     m_yellow = new VMXPiDigitalOutput(yellowChannel);
     m_buzzer = new VMXPiDigitalOutput(buzzerChannel);
-    allOff();
+    m_continuous.set(false);
+    m_red.set(false);
+    m_green.set(false);
+    m_yellow.set(false);
+    m_buzzer.set(false);
   }
 
+  /** Sets the continuous. */
   public void setContinuous(boolean value) {
     m_continuous.set(value);
   }
 
+  /** Sets the red. */
   public void setRed(boolean value) {
     m_red.set(value);
   }
 
+  /** Sets the green. */
   public void setGreen(boolean value) {
     m_green.set(value);
   }
 
+  /** Sets the yellow. */
   public void setYellow(boolean value) {
     m_yellow.set(value);
   }
 
+  /** Sets the buzzer. */
   public void setBuzzer(boolean value) {
     m_buzzer.set(value);
   }
 
+  /** Performs the all off operation. */
   public void allOff() {
     m_continuous.set(false);
     m_red.set(false);
@@ -54,6 +65,7 @@ public class VMXPiLightTower implements AutoCloseable {
     m_buzzer.set(false);
   }
 
+  /** Closes this object and releases its resources. */
   @Override
   public void close() {
     m_continuous.close();

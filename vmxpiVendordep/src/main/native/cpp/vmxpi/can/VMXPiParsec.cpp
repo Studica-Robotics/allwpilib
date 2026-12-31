@@ -41,43 +41,28 @@ VMXPiParsec::VMXPiParsec(uint8_t canID, std::shared_ptr<VMXPi> vmx)
 {
     if (canID_ > 63)
     {
-        printf("VMXPiParsec CAN ID %u is out of range (0..63).\n", canID_);
-        fflush(stdout);
+        vmxpi::LogMessage("VMXPiParsec", "CAN ID out of range (0..63)");
         return;
     }
 
-    VMXErrorCode vmxerr;
     if (!vmx_ || !vmx_->IsOpen())
     {
-        printf("VMXPiParsec: VMXPi not open.\n");
-        fflush(stdout);
+        vmxpi::LogMessage("VMXPiParsec", "VMXPi not open");
         return;
     }
 
-    /* Filter: this device only (base and CAN ID; any API). No FIFO
-     * flushes: sensors start after the Titan, and flushing TX could drop its
-     * repeating enable frame. */
-    if (!vmx_->can.OpenReceiveStream(canrxhandle_, PARSEC_BASE + canID_, 0x1FFF003Fu, 100, &vmxerr))
-    {
-        printf("VMXPiParsec: Error opening CAN RX Stream.\n");
-        fflush(stdout);
+    canrxhandle_ = vmxpi::GetSharedCANReceiveStream();
+    if (canrxhandle_ == 0) {
+        vmxpi::LogMessage("VMXPiParsec", "shared CAN receive stream unavailable");
         return;
     }
-    if (!vmx_->can.EnableReceiveStreamBlackboard(canrxhandle_, true, &vmxerr))
-        printf("VMXPiParsec: Error enabling Blackboard.\n");
-    if (!vmx_->can.SetMode(VMXCAN::VMXCAN_NORMAL, &vmxerr))
-        printf("VMXPiParsec: Error setting CAN mode to Normal.\n");
 
     open_ = true;
-    printf("VMXPiParsec driver started (CAN ID %u).\n", canID_);
-    fflush(stdout);
 }
 
 VMXPiParsec::~VMXPiParsec()
 {
-    /* Do not close the receive stream here. Explicit CloseReceiveStream leaves VMX
-     * in a state where the next run cannot receive CAN (second run finds no device).
-     * Rely on process exit so the next run can open a fresh stream. */
+    /* The receive stream is process-wide and owned by VMXPiRuntime. */
 }
 
 uint32_t VMXPiParsec::GetAddress(uint32_t index) const
@@ -94,12 +79,17 @@ bool VMXPiParsec::Write(uint32_t address, const uint8_t* data, size_t len, int32
 {
     if (!open_ || !data) return false;
     if (len > 8) len = 8;  // VMX is classic CAN only
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     VMXCANMessage msg;
     msg.dataSize = static_cast<int>(len);
     msg.setData(const_cast<uint8_t*>(data), static_cast<int>(len));
     msg.messageID = address;
     VMXErrorCode vmxerr;
-    return vmx_->can.SendMessage(msg, periodMS, &vmxerr);
+    if (!vmx_->can.SendMessage(msg, periodMS, &vmxerr)) {
+        vmxpi::LogError("VMXPiParsec CAN send", vmxerr);
+        return false;
+    }
+    return true;
 }
 
 static int readBlackboard(VMXPi& vmx, unsigned int handle, uint32_t address,
@@ -123,6 +113,7 @@ static int readBlackboard(VMXPi& vmx, unsigned int handle, uint32_t address,
 int VMXPiParsec::Read(uint32_t address, uint8_t* data, size_t maxLen)
 {
     if (!open_ || !data || maxLen == 0) return 0;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     bool alreadyRetrieved = false;
     return readBlackboard(*vmx_, canrxhandle_, address, data, maxLen, alreadyRetrieved);
 }
@@ -130,6 +121,7 @@ int VMXPiParsec::Read(uint32_t address, uint8_t* data, size_t maxLen)
 int VMXPiParsec::ReadNew(uint32_t address, uint8_t* data, size_t maxLen)
 {
     if (!open_ || !data || maxLen == 0) return 0;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     bool alreadyRetrieved = true;
     int n = readBlackboard(*vmx_, canrxhandle_, address, data, maxLen, alreadyRetrieved);
     return alreadyRetrieved ? 0 : n;
@@ -138,6 +130,7 @@ int VMXPiParsec::ReadNew(uint32_t address, uint8_t* data, size_t maxLen)
 void VMXPiParsec::DumpReceiveStream(unsigned maxMessages)
 {
     if (!open_ || maxMessages == 0) return;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     std::vector<VMXCANTimestampedMessage> msgs(maxMessages);
     uint32_t numRead = 0;
     VMXErrorCode vmxerr;

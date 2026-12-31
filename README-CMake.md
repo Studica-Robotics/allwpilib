@@ -18,6 +18,7 @@ WPILib is normally built with Gradle, however for some systems, such as Linux ba
 * wpinet
 * wpiunits
 * wpiutil
+* vmxpiVendordep
 * xrpVendordep
 
 ## GUI apps that get built

@@ -104,6 +104,7 @@ If opening from a fresh clone, generated java dependencies will not exist. Most 
 - `wpiunits`
 - `wpiutil`
 - `romiVendordep`
+- `vmxpiVendordep`
 - `xrpVendordep`
 
 These can be ran with `./gradlew :projectName:task`.

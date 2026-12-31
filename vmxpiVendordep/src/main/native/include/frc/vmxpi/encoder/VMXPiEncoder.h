@@ -38,6 +38,7 @@ class VMXPiEncoder {
   bool m_reverseDirection;
   double m_distancePerPulse = 1.0;
   double m_minRate = 0.0;
+  mutable bool m_lastDirection = true;
   std::shared_ptr<VMXPi> m_vmx;
   VMXResourceHandle m_resource;
 };

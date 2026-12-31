@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <mutex>
 
 #include <frc/vmxpi/detail/VMXPiRuntime.h>
 
@@ -28,6 +29,7 @@ VMXPiDutyCycleEncoder::VMXPiDutyCycleEncoder(int channel, double fullRange,
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXErrorCode error = 0;
   PWMCaptureConfig config(1, PWMCaptureConfig::PWMCaptureTimeout::x2);
   config.SetVirtualCounterMode(
@@ -44,6 +46,7 @@ VMXPiDutyCycleEncoder::VMXPiDutyCycleEncoder(int channel, double fullRange,
 }
 
 VMXPiDutyCycleEncoder::~VMXPiDutyCycleEncoder() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() && !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
     m_vmx->io.DeallocateResource(m_resource, &error);
@@ -51,6 +54,7 @@ VMXPiDutyCycleEncoder::~VMXPiDutyCycleEncoder() {
 }
 
 double VMXPiDutyCycleEncoder::Get() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (!m_vmx || !m_vmx->IsOpen() ||
       INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     return 0.0;
@@ -58,13 +62,10 @@ double VMXPiDutyCycleEncoder::Get() const {
   uint32_t chan1 = 0;
   uint32_t chan2 = 0;
   VMXErrorCode error = 0;
-  if (!m_vmx->io.InputCapture_GetChannelCounts(m_resource, chan1, chan2,
-                                               &error)) {
-    vmxpi::LogError("DutyCycleEncoder Get", error);
-    return 0.0;
-  }
+  bool haveCounts = m_vmx->io.InputCapture_GetChannelCounts(
+      m_resource, chan1, chan2, &error);
   double position = 0.0;
-  if (chan1 > 7 && chan2 <= chan1) {
+  if (haveCounts && chan1 > 7 && chan2 <= chan1) {
     double degrees =
         (static_cast<double>(chan2) * 360.0) /
         static_cast<double>(chan1 - 7);
@@ -75,6 +76,19 @@ double VMXPiDutyCycleEncoder::Get() const {
         (4095.0 * 360.0) / static_cast<double>(chan1);
     degrees = std::clamp(degrees, 0.0, maxDegrees);
     position = degrees / 360.0;
+  } else if (m_assumedFrequency > 0.0) {
+    // Fallback: hardware frequency could not be measured; use the assumed
+    // frequency to convert measured high time into a position.
+    uint32_t frequencyUs = 0;
+    uint32_t dutyCycleUs = 0;
+    VMXErrorCode captureError = 0;
+    if (m_vmx->io.PWMCapture_GetCount(m_resource, frequencyUs, dutyCycleUs,
+                                      &captureError)) {
+      double periodUs =
+          1000000.0 / m_assumedFrequency;
+      position = static_cast<double>(dutyCycleUs) / periodUs;
+      position = std::clamp(position, 0.0, 1.0);
+    }
   }
   if (m_sensorMax > m_sensorMin) {
     position = (std::clamp(position, m_sensorMin, m_sensorMax) - m_sensorMin) /
@@ -90,11 +104,18 @@ double VMXPiDutyCycleEncoder::Get() const {
   }
   if (m_inverted) {
     result = m_fullRange - result;
+    if (m_fullRange > 0.0) {
+      result = std::fmod(result, m_fullRange);
+      if (result < 0.0) {
+        result += m_fullRange;
+      }
+    }
   }
   return result;
 }
 
 int VMXPiDutyCycleEncoder::GetFrequency() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (!m_vmx || !m_vmx->IsOpen() ||
       INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     return 0;
@@ -123,12 +144,17 @@ void VMXPiDutyCycleEncoder::SetConnectedFrequencyThreshold(int frequency) {
 }
 
 void VMXPiDutyCycleEncoder::SetDutyCycleRange(double min, double max) {
-  m_sensorMin = std::clamp(min, 0.0, 1.0);
-  m_sensorMax = std::clamp(max, 0.0, 1.0);
+  min = std::clamp(min, 0.0, 1.0);
+  max = std::clamp(max, 0.0, 1.0);
+  if (min > max) {
+    std::swap(min, max);
+  }
+  m_sensorMin = min;
+  m_sensorMax = max;
 }
 
 void VMXPiDutyCycleEncoder::SetAssumedFrequency(double frequencyHz) {
-  m_assumedFrequency = frequencyHz;
+  m_assumedFrequency = std::max(0.0, frequencyHz);
 }
 
 void VMXPiDutyCycleEncoder::SetInverted(bool inverted) {

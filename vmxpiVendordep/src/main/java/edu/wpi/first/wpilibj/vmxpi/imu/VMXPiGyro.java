@@ -4,17 +4,21 @@
 
 package edu.wpi.first.wpilibj.vmxpi.imu;
 
+import com.studica.vmx.VMXPi;
 import edu.wpi.first.hal.SimDevice;
 import edu.wpi.first.hal.SimDevice.Direction;
 import edu.wpi.first.hal.SimDouble;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.vmxpi.VMXPiRuntime;
 
 /**
- * Use a rate gyro to return the robots heading relative to a starting position.
+ * Use a rate gyro to return the robot's heading relative to a starting position.
  *
- * <p>This class is for the VMXPi onboard gyro, and will only work in simulation/VMXPi mode. Only one
- * instance of a VMXPiGyro is supported.
+ * <p>This class uses the VMXPi onboard navX-compatible IMU through the VMXPi SDK. In simulation it
+ * falls back to the "Gyro:VMXPiGyro" SimDevice when present.
  */
-public class VMXPiGyro {
+public class VMXPiGyro implements AutoCloseable {
+  private final VMXPi m_vmx;
   private final SimDevice m_simDevice;
   private final SimDouble m_simRateX;
   private final SimDouble m_simRateY;
@@ -23,30 +27,40 @@ public class VMXPiGyro {
   private final SimDouble m_simAngleY;
   private final SimDouble m_simAngleZ;
 
-  private double m_angleXOffset;
-  private double m_angleYOffset;
-  private double m_angleZOffset;
+  private volatile double m_angleXOffset;
+  private volatile double m_angleYOffset;
+  private volatile double m_angleZOffset;
 
   /** Create a new VMXPiGyro. */
+  @SuppressWarnings("this-escape")
   public VMXPiGyro() {
-    m_simDevice = SimDevice.create("Gyro:VMXPiGyro");
-    if (m_simDevice != null) {
-      m_simDevice.createBoolean("init", Direction.kOutput, true);
-      m_simRateX = m_simDevice.createDouble("rate_x", Direction.kInput, 0.0);
-      m_simRateY = m_simDevice.createDouble("rate_y", Direction.kInput, 0.0);
-      m_simRateZ = m_simDevice.createDouble("rate_z", Direction.kInput, 0.0);
-
-      m_simAngleX = m_simDevice.createDouble("angle_x", Direction.kInput, 0.0);
-      m_simAngleY = m_simDevice.createDouble("angle_y", Direction.kInput, 0.0);
-      m_simAngleZ = m_simDevice.createDouble("angle_z", Direction.kInput, 0.0);
-    } else {
-      m_simRateX = null;
-      m_simRateY = null;
-      m_simRateZ = null;
-      m_simAngleX = null;
-      m_simAngleY = null;
-      m_simAngleZ = null;
+    m_vmx = VMXPiRuntime.getVMXPi();
+    SimDevice simDevice = null;
+    SimDouble rateX = null;
+    SimDouble rateY = null;
+    SimDouble rateZ = null;
+    SimDouble angleX = null;
+    SimDouble angleY = null;
+    SimDouble angleZ = null;
+    if (RobotBase.isSimulation()) {
+      simDevice = SimDevice.create("Gyro:VMXPiGyro");
+      if (simDevice != null) {
+        simDevice.createBoolean("init", Direction.kOutput, true);
+        rateX = simDevice.createDouble("rate_x", Direction.kInput, 0.0);
+        rateY = simDevice.createDouble("rate_y", Direction.kInput, 0.0);
+        rateZ = simDevice.createDouble("rate_z", Direction.kInput, 0.0);
+        angleX = simDevice.createDouble("angle_x", Direction.kInput, 0.0);
+        angleY = simDevice.createDouble("angle_y", Direction.kInput, 0.0);
+        angleZ = simDevice.createDouble("angle_z", Direction.kInput, 0.0);
+      }
     }
+    m_simDevice = simDevice;
+    m_simRateX = rateX;
+    m_simRateY = rateY;
+    m_simRateZ = rateZ;
+    m_simAngleX = angleX;
+    m_simAngleY = angleY;
+    m_simAngleZ = angleZ;
   }
 
   /**
@@ -58,8 +72,9 @@ public class VMXPiGyro {
     if (m_simRateX != null) {
       return m_simRateX.get();
     }
-
-    return 0.0;
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawGyroX();
+    }
   }
 
   /**
@@ -71,8 +86,9 @@ public class VMXPiGyro {
     if (m_simRateY != null) {
       return m_simRateY.get();
     }
-
-    return 0.0;
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRawGyroY();
+    }
   }
 
   /**
@@ -84,8 +100,9 @@ public class VMXPiGyro {
     if (m_simRateZ != null) {
       return m_simRateZ.get();
     }
-
-    return 0.0;
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRate();
+    }
   }
 
   /**
@@ -97,12 +114,13 @@ public class VMXPiGyro {
     if (m_simAngleX != null) {
       return m_simAngleX.get() - m_angleXOffset;
     }
-
-    return 0.0;
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetRoll();
+    }
   }
 
   /**
-   * Get the currently reported angle around the X-axis.
+   * Get the currently reported angle around the Y-axis.
    *
    * @return current angle around Y-axis in degrees
    */
@@ -110,8 +128,9 @@ public class VMXPiGyro {
     if (m_simAngleY != null) {
       return m_simAngleY.get() - m_angleYOffset;
     }
-
-    return 0.0;
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetPitch();
+    }
   }
 
   /**
@@ -123,8 +142,9 @@ public class VMXPiGyro {
     if (m_simAngleZ != null) {
       return m_simAngleZ.get() - m_angleZOffset;
     }
-
-    return 0.0;
+    synchronized (VMXPiRuntime.getLock()) {
+      return m_vmx.getAHRS().GetYaw();
+    }
   }
 
   /** Reset the gyro angles to 0. */
@@ -133,16 +153,15 @@ public class VMXPiGyro {
       m_angleXOffset = m_simAngleX.get();
       m_angleYOffset = m_simAngleY.get();
       m_angleZOffset = m_simAngleZ.get();
+      return;
+    }
+    synchronized (VMXPiRuntime.getLock()) {
+      m_vmx.getAHRS().ZeroYaw();
     }
   }
 
   /**
    * Return the actual angle in degrees that the robot is currently facing.
-   *
-   * <p>The angle is based on integration of the returned rate form the gyro. The angle is
-   * continuous, that is, it will continue from 360->361 degrees. This allows algorithms that
-   * wouldn't want to see a discontinuity in the gyro output as it sweeps from 360 to 0 on the
-   * second time around.
    *
    * @return the current heading of the robot in degrees.
    */
@@ -151,9 +170,7 @@ public class VMXPiGyro {
   }
 
   /**
-   * Return the rate of rotation of the gyro
-   *
-   * <p>The rate is based on the most recent reading of the gyro.
+   * Return the rate of rotation of the gyro.
    *
    * @return the current rate in degrees per second
    */
@@ -162,6 +179,7 @@ public class VMXPiGyro {
   }
 
   /** Close out the SimDevice. */
+  @Override
   public void close() {
     if (m_simDevice != null) {
       m_simDevice.close();

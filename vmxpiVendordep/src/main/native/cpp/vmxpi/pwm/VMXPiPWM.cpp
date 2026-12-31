@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <mutex>
 
 #include <frc/vmxpi/detail/VMXPiRuntime.h>
 
@@ -30,18 +31,6 @@ void SetDutyCycle(VMXPi& vmx, VMXResourceHandle resource, int portIndex,
   }
 }
 
-int GetDutyCycle(VMXPi& vmx, VMXResourceHandle resource, int portIndex) {
-  uint16_t dutyCycle = 0;
-  VMXErrorCode error = 0;
-  if (!vmx.io.PWMGenerator_GetDutyCycle(
-          resource, static_cast<VMXResourcePortIndex>(portIndex), &dutyCycle,
-          &error)) {
-    vmxpi::LogError("PWM GetDutyCycle", error);
-    return -1;
-  }
-  return static_cast<int>(dutyCycle);
-}
-
 }  // namespace
 
 VMXPiPWM::VMXPiPWM(int channel)
@@ -52,6 +41,7 @@ VMXPiPWM::VMXPiPWM(int channel)
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXChannelCapability capability = VMXChannelCapability::PWMGeneratorOutput;
   if (!m_vmx->io.ChannelSupportsCapability(
           static_cast<VMXChannelIndex>(m_channel),
@@ -74,6 +64,7 @@ VMXPiPWM::VMXPiPWM(int channel)
 }
 
 VMXPiPWM::~VMXPiPWM() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() && !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
     m_vmx->io.DeallocateResource(m_resource, &error);
@@ -81,6 +72,7 @@ VMXPiPWM::~VMXPiPWM() {
 }
 
 void VMXPiPWM::SetSpeed(double speed) {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   speed = std::clamp(speed, -1.0, 1.0);
   int dutyCycle = static_cast<int>(std::lround(1500.0 + speed * 500.0));
   m_speed = speed;
@@ -92,19 +84,12 @@ void VMXPiPWM::SetSpeed(double speed) {
 }
 
 double VMXPiPWM::GetSpeed() const {
-  int dutyCycle = -1;
-  if (m_vmx && m_vmx->IsOpen() &&
-      !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
-    dutyCycle = GetDutyCycle(*m_vmx, m_resource, m_portIndex);
-  }
-  if (dutyCycle <= 0) {
-    return 0.0;
-  }
-  return std::clamp((static_cast<double>(dutyCycle) - 1500.0) / 500.0, -1.0,
-                    1.0);
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  return m_speed;
 }
 
 void VMXPiPWM::SetPosition(double position) {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   position = std::clamp(position, 0.0, 1.0);
   int dutyCycle = static_cast<int>(std::lround(1000.0 + position * 1000.0));
   m_position = position;
@@ -116,19 +101,12 @@ void VMXPiPWM::SetPosition(double position) {
 }
 
 double VMXPiPWM::GetPosition() const {
-  int dutyCycle = -1;
-  if (m_vmx && m_vmx->IsOpen() &&
-      !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
-    dutyCycle = GetDutyCycle(*m_vmx, m_resource, m_portIndex);
-  }
-  if (dutyCycle <= 0) {
-    return 0.5;
-  }
-  return std::clamp((static_cast<double>(dutyCycle) - 1000.0) / 1000.0, 0.0,
-                    1.0);
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  return m_position;
 }
 
 void VMXPiPWM::SetPulseTimeMicroseconds(int microseconds) {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   microseconds = std::clamp(microseconds, 0, kMaxDutyCycle);
   m_pulseTimeMicroseconds = microseconds;
   if (m_vmx && m_vmx->IsOpen() &&
@@ -138,17 +116,12 @@ void VMXPiPWM::SetPulseTimeMicroseconds(int microseconds) {
 }
 
 int VMXPiPWM::GetPulseTimeMicroseconds() const {
-  if (m_vmx && m_vmx->IsOpen() &&
-      !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
-    int dutyCycle = GetDutyCycle(*m_vmx, m_resource, m_portIndex);
-    if (dutyCycle >= 0) {
-      return dutyCycle;
-    }
-  }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   return m_pulseTimeMicroseconds;
 }
 
 void VMXPiPWM::SetDisabled() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   m_speed = 0.0;
   m_pulseTimeMicroseconds = 0;
   if (m_vmx && m_vmx->IsOpen() &&
@@ -157,9 +130,19 @@ void VMXPiPWM::SetDisabled() {
   }
 }
 
-void VMXPiPWM::SetZeroLatch() {}
+void VMXPiPWM::SetZeroLatch() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  m_speed = 0.0;
+  m_position = 0.0;
+  m_pulseTimeMicroseconds = 0;
+  if (m_vmx && m_vmx->IsOpen() &&
+      !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
+    SetDutyCycle(*m_vmx, m_resource, m_portIndex, 0);
+  }
+}
 
 void VMXPiPWM::SetAlwaysHighMode() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   m_pulseTimeMicroseconds = kMaxDutyCycle;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {

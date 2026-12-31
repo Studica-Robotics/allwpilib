@@ -34,8 +34,10 @@ class VMXPiAnalogInput {
   int m_channel;
   std::shared_ptr<VMXPi> m_vmx;
   VMXResourceHandle m_resource;
-  int m_averageBits = 9;
-  int m_oversampleBits = 0;
+  uint8_t m_averageBits = 9;
+  uint8_t m_oversampleBits = 0;
+
+  void Reconfigure();
 };
 
 }  // namespace frc

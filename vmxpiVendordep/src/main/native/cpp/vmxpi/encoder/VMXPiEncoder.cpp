@@ -4,6 +4,9 @@
 
 #include <frc/vmxpi/encoder/VMXPiEncoder.h>
 
+#include <algorithm>
+#include <mutex>
+
 #include <frc/vmxpi/detail/VMXPiRuntime.h>
 
 #include <VMXErrors.h>
@@ -21,6 +24,7 @@ VMXPiEncoder::VMXPiEncoder(int aChannel, int bChannel, bool reverseDirection)
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXErrorCode error = 0;
   EncoderConfig config(EncoderConfig::EncoderEdge::x4);
   VMXChannelInfo aChannelInfo(static_cast<VMXChannelIndex>(m_aChannel),
@@ -34,6 +38,7 @@ VMXPiEncoder::VMXPiEncoder(int aChannel, int bChannel, bool reverseDirection)
 }
 
 VMXPiEncoder::~VMXPiEncoder() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() && !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
     m_vmx->io.DeallocateResource(m_resource, &error);
@@ -41,6 +46,7 @@ VMXPiEncoder::~VMXPiEncoder() {
 }
 
 int VMXPiEncoder::Get() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   int32_t count = 0;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
@@ -60,6 +66,7 @@ int VMXPiEncoder::GetRaw() const {
 }
 
 void VMXPiEncoder::Reset() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
@@ -74,6 +81,7 @@ double VMXPiEncoder::GetDistance() const {
 }
 
 double VMXPiEncoder::GetRate() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (!m_vmx || !m_vmx->IsOpen() ||
       INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     return 0.0;
@@ -81,18 +89,21 @@ double VMXPiEncoder::GetRate() const {
   uint16_t periodUs = 0;
   VMXErrorCode error = 0;
   if (!m_vmx->io.Encoder_GetLastPulsePeriodMicroseconds(m_resource, periodUs,
-                                                       &error)) {
+                                                        &error)) {
     vmxpi::LogError("Encoder GetRate", error);
     return 0.0;
   }
   if (periodUs == 0) {
     return 0.0;
   }
+  // x4 encoding: one pulse period corresponds to 4 edges, so the rate is
+  // distancePerPulse / (periodUs * 1e-6), not divided by 2.
   return m_distancePerPulse /
-         (2.0 * static_cast<double>(periodUs) * 1.0e-6);
+         (static_cast<double>(periodUs) * 1.0e-6);
 }
 
 bool VMXPiEncoder::GetStopped() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (!m_vmx || !m_vmx->IsOpen() ||
       INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     return true;
@@ -100,7 +111,8 @@ bool VMXPiEncoder::GetStopped() const {
   uint16_t periodUs = 0;
   VMXErrorCode error = 0;
   if (!m_vmx->io.Encoder_GetLastPulsePeriodMicroseconds(m_resource, periodUs,
-                                                       &error)) {
+                                                        &error)) {
+    vmxpi::LogError("Encoder GetStopped", error);
     return true;
   }
   if (periodUs == 0) {
@@ -109,19 +121,27 @@ bool VMXPiEncoder::GetStopped() const {
   if (m_minRate <= 0.0) {
     return false;
   }
-  return static_cast<double>(periodUs) > 1000000.0 / m_minRate;
+  double rate = m_distancePerPulse /
+                (static_cast<double>(periodUs) * 1.0e-6);
+  return std::abs(rate) < m_minRate;
 }
 
 bool VMXPiEncoder::GetDirection() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXIO::EncoderDirection direction = VMXIO::EncoderForward;
+  bool directionValid = false;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
-    if (!m_vmx->io.Encoder_GetDirection(m_resource, direction, &error)) {
+    if (m_vmx->io.Encoder_GetDirection(m_resource, direction, &error)) {
+      directionValid = true;
+      m_lastDirection = (direction == VMXIO::EncoderForward);
+    } else {
       vmxpi::LogError("Encoder GetDirection", error);
     }
   }
-  bool forward = direction == VMXIO::EncoderForward;
+  bool forward =
+      directionValid ? (direction == VMXIO::EncoderForward) : m_lastDirection;
   return m_reverseDirection ? !forward : forward;
 }
 

@@ -4,6 +4,8 @@
 
 #include <frc/vmxpi/analog/VMXPiAnalogInput.h>
 
+#include <algorithm>
+
 #include <frc/vmxpi/detail/VMXPiRuntime.h>
 
 #include <VMXErrors.h>
@@ -19,6 +21,7 @@ VMXPiAnalogInput::VMXPiAnalogInput(int channel)
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXErrorCode error = 0;
   AccumulatorConfig config;
   config.SetNumAverageBits(static_cast<uint8_t>(m_averageBits));
@@ -32,6 +35,7 @@ VMXPiAnalogInput::VMXPiAnalogInput(int channel)
 }
 
 VMXPiAnalogInput::~VMXPiAnalogInput() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() && !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
     m_vmx->io.DeallocateResource(m_resource, &error);
@@ -39,6 +43,7 @@ VMXPiAnalogInput::~VMXPiAnalogInput() {
 }
 
 int VMXPiAnalogInput::GetValue() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   uint32_t value = 0;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
@@ -52,6 +57,7 @@ int VMXPiAnalogInput::GetValue() const {
 }
 
 int VMXPiAnalogInput::GetAverageValue() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   uint32_t value = 0;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
@@ -64,18 +70,27 @@ int VMXPiAnalogInput::GetAverageValue() const {
 }
 
 double VMXPiAnalogInput::GetVoltage() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   uint32_t raw = 0;
   float fullScale = 5.0f;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
-    m_vmx->io.Accumulator_GetInstantaneousValue(m_resource, raw, &error);
-    m_vmx->io.Accumulator_GetFullScaleVoltage(fullScale, &error);
+    if (!m_vmx->io.Accumulator_GetInstantaneousValue(m_resource, raw,
+                                                     &error)) {
+      vmxpi::LogError("AnalogInput GetVoltage instantaneous", error);
+      return 0.0;
+    }
+    if (!m_vmx->io.Accumulator_GetFullScaleVoltage(fullScale, &error)) {
+      vmxpi::LogError("AnalogInput GetVoltage fullScale", error);
+      return 0.0;
+    }
   }
   return static_cast<double>(raw) * static_cast<double>(fullScale) / 4095.0;
 }
 
 double VMXPiAnalogInput::GetAverageVoltage() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   float voltage = 0.0f;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
@@ -92,19 +107,54 @@ int VMXPiAnalogInput::GetChannel() const {
 }
 
 void VMXPiAnalogInput::SetAverageBits(int bits) {
-  m_averageBits = bits;
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  bits = std::clamp(bits, 0, 31);
+  if (static_cast<uint8_t>(bits) == m_averageBits) {
+    return;
+  }
+  m_averageBits = static_cast<uint8_t>(bits);
+  Reconfigure();
 }
 
 int VMXPiAnalogInput::GetAverageBits() const {
-  return m_averageBits;
+  return static_cast<int>(m_averageBits);
 }
 
 void VMXPiAnalogInput::SetOversampleBits(int bits) {
-  m_oversampleBits = bits;
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  bits = std::clamp(bits, 0, 31);
+  if (static_cast<uint8_t>(bits) == m_oversampleBits) {
+    return;
+  }
+  m_oversampleBits = static_cast<uint8_t>(bits);
+  Reconfigure();
 }
 
 int VMXPiAnalogInput::GetOversampleBits() const {
-  return m_oversampleBits;
+  return static_cast<int>(m_oversampleBits);
+}
+
+void VMXPiAnalogInput::Reconfigure() {
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return;
+  }
+  if (!INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
+    VMXErrorCode error = 0;
+    m_vmx->io.DeallocateResource(m_resource, &error);
+    m_resource =
+        CREATE_VMX_RESOURCE_HANDLE(VMXResourceType::Undefined,
+                                   INVALID_VMX_RESOURCE_INDEX);
+  }
+  VMXErrorCode error = 0;
+  AccumulatorConfig config;
+  config.SetNumAverageBits(m_averageBits);
+  config.SetNumOversampleBits(m_oversampleBits);
+  if (!m_vmx->io.ActivateSinglechannelResource(
+          VMXChannelInfo(static_cast<VMXChannelIndex>(m_channel),
+                         VMXChannelCapability::AccumulatorInput),
+          &config, m_resource, &error)) {
+    vmxpi::LogError("AnalogInput reconfiguration", error);
+  }
 }
 
 }  // namespace frc

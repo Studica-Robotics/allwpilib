@@ -5,6 +5,7 @@
 #include <frc/vmxpi/i2c/VMXPiI2C.h>
 
 #include <algorithm>
+#include <mutex>
 #include <vector>
 
 #include <frc/vmxpi/detail/VMXPiRuntime.h>
@@ -24,6 +25,7 @@ int VMXPiI2C::GetDeviceAddress() const {
 
 bool VMXPiI2C::Transaction(uint8_t* dataToSend, int sendSize,
                            uint8_t* dataReceived, int receiveSize) {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (!m_vmx || !m_vmx->IsOpen() ||
       INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     return false;
@@ -40,6 +42,7 @@ bool VMXPiI2C::AddressOnly() {
 }
 
 bool VMXPiI2C::Write(int registerAddress, uint8_t data) {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (!m_vmx || !m_vmx->IsOpen() ||
       INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     return false;
@@ -56,6 +59,7 @@ bool VMXPiI2C::WriteBulk(uint8_t* data, int count) {
 }
 
 bool VMXPiI2C::Read(int registerAddress, int count, uint8_t* data) {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (!m_vmx || !m_vmx->IsOpen() ||
       INVALID_VMX_RESOURCE_HANDLE(m_resource) || data == nullptr ||
       count < 1) {

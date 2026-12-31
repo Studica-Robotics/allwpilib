@@ -4,6 +4,8 @@
 
 #include <frc/vmxpi/sensor/VMXPiUltrasonic.h>
 
+#include <mutex>
+
 #include <frc/vmxpi/detail/VMXPiRuntime.h>
 
 #include <VMXErrors.h>
@@ -21,6 +23,7 @@ VMXPiUltrasonic::VMXPiUltrasonic(int pingChannel, int echoChannel)
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXErrorCode error = 0;
   InputCaptureConfig config;
   config.SetSlaveMode(InputCaptureConfig::SLAVEMODE_RESET);
@@ -64,6 +67,7 @@ VMXPiUltrasonic::VMXPiUltrasonic(int pingChannel, int echoChannel)
 }
 
 VMXPiUltrasonic::~VMXPiUltrasonic() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_echoResource)) {
     VMXErrorCode error = 0;
@@ -72,27 +76,38 @@ VMXPiUltrasonic::~VMXPiUltrasonic() {
 }
 
 void VMXPiUltrasonic::Ping() {
-  m_pingOutput.PulseMicroseconds(10);
-  if (m_vmx && m_vmx->IsOpen()) {
-    m_vmx->time.DelayMilliseconds(5);
-  }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   m_lastPulseMicroseconds = 0;
   if (!m_vmx || !m_vmx->IsOpen() ||
       INVALID_VMX_RESOURCE_HANDLE(m_echoResource)) {
     return;
   }
-  uint32_t chan1 = 0;
-  uint32_t chan2 = 0;
+  // Reset the capture so stale echo data does not linger.
   VMXErrorCode error = 0;
-  if (m_vmx->io.InputCapture_GetChannelCounts(m_echoResource, chan1, chan2,
-                                              &error)) {
-    m_lastPulseMicroseconds = chan2;
-  } else {
-    vmxpi::LogError("Ultrasonic Ping", error);
+  m_vmx->io.InputCapture_Reset(m_echoResource, &error);
+  // Trigger a 10 us pulse on the ping channel.
+  m_pingOutput.PulseMicroseconds(10);
+  // Bounded polling loop: wait for an echo on chan2.
+  constexpr int kTimeoutMs = 25;
+  constexpr int kSleepMs = 1;
+  for (int elapsed = 0; elapsed < kTimeoutMs; elapsed += kSleepMs) {
+    uint32_t chan1 = 0;
+    uint32_t chan2 = 0;
+    if (m_vmx->io.InputCapture_GetChannelCounts(m_echoResource, chan1, chan2,
+                                                &error)) {
+      if (chan2 > 0) {
+        m_lastPulseMicroseconds = chan2;
+        return;
+      }
+    } else {
+      vmxpi::LogError("Ultrasonic Ping", error);
+    }
+    m_vmx->time.DelayMilliseconds(kSleepMs);
   }
 }
 
 units::meter_t VMXPiUltrasonic::GetRange() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (!IsRangeValid()) {
     return units::meter_t{0.0};
   }
@@ -101,6 +116,7 @@ units::meter_t VMXPiUltrasonic::GetRange() const {
 }
 
 bool VMXPiUltrasonic::IsRangeValid() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   return m_lastPulseMicroseconds > 0;
 }
 

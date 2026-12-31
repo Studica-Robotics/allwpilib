@@ -8,14 +8,17 @@ package edu.wpi.first.wpilibj.vmxpi.analog;
 public class VMXPiSharp implements AutoCloseable {
   private final VMXPiAnalogInput m_analogInput;
 
+  /** Creates a new {@link VMXPiSharp} instance. */
   public VMXPiSharp(int channel) {
     m_analogInput = new VMXPiAnalogInput(channel);
   }
 
+  /** Returns the voltage. */
   public double getVoltage() {
     return m_analogInput.getAverageVoltage();
   }
 
+  /** Returns the distance. */
   public double getDistance() {
     double voltage = getVoltage();
     if (voltage <= 0.0) {
@@ -24,10 +27,12 @@ public class VMXPiSharp implements AutoCloseable {
     return Math.pow(voltage, -1.2045) * 27.726;
   }
 
+  /** Returns the channel. */
   public int getChannel() {
     return m_analogInput.getChannel();
   }
 
+  /** Closes this object and releases its resources. */
   @Override
   public void close() {
     m_analogInput.close();

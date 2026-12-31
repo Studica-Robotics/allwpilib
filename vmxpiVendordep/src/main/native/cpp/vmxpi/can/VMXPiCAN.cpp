@@ -38,6 +38,7 @@ void VMXPiCAN::WritePacket(const uint8_t* data, int length, int apiId) {
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXCANMessage message{};
   message.messageID = CreateId(apiId);
   int dataSize = data == nullptr ? 0 : std::clamp(length, 0, 8);
@@ -57,6 +58,7 @@ void VMXPiCAN::WritePacketRepeating(const uint8_t* data, int length,
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXCANMessage message{};
   message.messageID = CreateId(apiId);
   int dataSize = data == nullptr ? 0 : std::clamp(length, 0, 8);
@@ -74,6 +76,7 @@ void VMXPiCAN::WriteRTRFrame(int length, int apiId) {
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXCANMessage message{};
   message.messageID = CreateId(apiId) | VMXCAN_IS_FRAME_REMOTE;
   message.dataSize = static_cast<uint8_t>(std::clamp(length, 0, 8));
@@ -88,6 +91,7 @@ void VMXPiCAN::StopPacketRepeating(int apiId) {
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXCANMessage message{};
   message.messageID = CreateId(apiId);
   message.dataSize = 0;
@@ -102,6 +106,7 @@ bool VMXPiCAN::Poll(int apiId, CachedMessage* out) {
   if (!m_vmx || !m_vmx->IsOpen()) {
     return false;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXCANReceiveStreamHandle stream = vmxpi::GetSharedCANReceiveStream();
   if (stream == 0) {
     return false;
@@ -178,6 +183,7 @@ bool VMXPiCAN::ReadPacketTimeout(int apiId, int timeoutMs,
 }
 
 uint64_t VMXPiCAN::GetTimestampBaseTime() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   auto vmx = vmxpi::GetSharedVMXPi();
   if (!vmx || !vmx->IsOpen()) {
     return 0;

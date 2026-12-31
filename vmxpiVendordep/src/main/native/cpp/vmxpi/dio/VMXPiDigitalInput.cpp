@@ -19,6 +19,7 @@ VMXPiDigitalInput::VMXPiDigitalInput(int channel)
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXErrorCode error = 0;
   DIOConfig config;
   config.SetInputMode(DIOConfig::InputMode::PULLUP);
@@ -31,6 +32,7 @@ VMXPiDigitalInput::VMXPiDigitalInput(int channel)
 }
 
 VMXPiDigitalInput::~VMXPiDigitalInput() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() && !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
     m_vmx->io.DeallocateResource(m_resource, &error);
@@ -38,6 +40,7 @@ VMXPiDigitalInput::~VMXPiDigitalInput() {
 }
 
 bool VMXPiDigitalInput::Get() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   bool value = false;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {

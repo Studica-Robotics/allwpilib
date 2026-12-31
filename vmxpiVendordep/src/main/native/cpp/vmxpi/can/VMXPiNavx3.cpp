@@ -119,38 +119,26 @@ VMXPiNavx3::VMXPiNavx3(uint8_t canID, std::shared_ptr<VMXPi> vmx)
     : vmx_(vmx), canID_(canID)
 {
     if (canID_ > 63) {
-        printf("NavX3 CAN ID %u is out of range (0..63).\n", canID_);
-        fflush(stdout);
+        vmxpi::LogMessage("VMXPiNavx3", "CAN ID out of range (0..63)");
         return;
     }
     if (!vmx_ || !vmx_->IsOpen()) {
-        printf("NavX3: VMXPi not open.\n");
-        fflush(stdout);
+        vmxpi::LogMessage("VMXPiNavx3", "VMXPi not open");
         return;
     }
 
-    /* Filter: this device only (base and CAN ID; any API). No FIFO
-     * flushes: sensors start after the Titan, and flushing TX could drop its
-     * repeating enable frame. */
-    VMXErrorCode vmxerr;
-    if (!vmx_->can.OpenReceiveStream(canrxhandle_, NAVX3_BASE + canID_, 0x1FFF003Fu, 100, &vmxerr)) {
-        printf("NavX3: Error opening CAN RX Stream (VMX error %d).\n", static_cast<int>(vmxerr));
-        fflush(stdout);
+    canrxhandle_ = vmxpi::GetSharedCANReceiveStream();
+    if (canrxhandle_ == 0) {
+        vmxpi::LogMessage("VMXPiNavx3", "shared CAN receive stream unavailable");
         return;
     }
-    if (!vmx_->can.EnableReceiveStreamBlackboard(canrxhandle_, true, &vmxerr))
-        printf("NavX3: Error enabling Blackboard.\n");
-    if (!vmx_->can.SetMode(VMXCAN::VMXCAN_NORMAL, &vmxerr))
-        printf("NavX3: Error setting CAN mode to Normal.\n");
 
     open_ = true;
-    printf("NavX3 driver started (CAN ID %u).\n", canID_);
-    fflush(stdout);
 }
 
 VMXPiNavx3::~VMXPiNavx3()
 {
-    /* Do not close the receive stream (see Parsec): the next run may not receive CAN. */
+    /* The receive stream is process-wide and owned by VMXPiRuntime. */
 }
 
 uint32_t VMXPiNavx3::GetAddress(uint32_t index) const
@@ -161,17 +149,23 @@ uint32_t VMXPiNavx3::GetAddress(uint32_t index) const
 bool VMXPiNavx3::Write(uint32_t address, const uint8_t* data, size_t len)
 {
     if (!open_ || data == nullptr || len == 0 || len > 8) return false;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     VMXCANMessage msg;
     msg.messageID = address;
     msg.dataSize = static_cast<int>(len);
     msg.setData(const_cast<uint8_t*>(data), static_cast<int>(len));
     VMXErrorCode vmxerr;
-    return vmx_->can.SendMessage(msg, 0, &vmxerr);
+    if (!vmx_->can.SendMessage(msg, 0, &vmxerr)) {
+        vmxpi::LogError("VMXPiNavx3 CAN send", vmxerr);
+        return false;
+    }
+    return true;
 }
 
 int VMXPiNavx3::ReadNew(uint32_t address, uint8_t* data, size_t maxLen)
 {
     if (!open_ || data == nullptr || maxLen == 0) return 0;
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     VMXCANTimestampedMessage msg;
     uint64_t sys_timestamp = 0;
     bool already_retrieved = true;
@@ -191,6 +185,7 @@ int VMXPiNavx3::ReadNew(uint32_t address, uint8_t* data, size_t maxLen)
 
 bool VMXPiNavx3::Read(VMXPiNavx3Data& out, std::chrono::milliseconds maxAge)
 {
+    std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
     const auto now = std::chrono::steady_clock::now();
     for (int i = 0; i < 10; i++) {
         uint8_t d[8] = {0};

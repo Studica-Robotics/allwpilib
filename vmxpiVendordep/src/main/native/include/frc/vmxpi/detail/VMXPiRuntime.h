@@ -5,6 +5,7 @@
 #pragma once
 
 #include <memory>
+#include <mutex>
 
 #include <VMXPi.h>
 
@@ -19,7 +20,13 @@ VMXResourceHandle GetSharedI2CResource();
 /// Returns the process-wide CAN receive stream handle.
 VMXCANReceiveStreamHandle GetSharedCANReceiveStream();
 
+/// Returns the lock guarding all VMXPi SDK access.
+std::recursive_mutex& GetLock();
+
 /// Logs a VMX error to stderr.
 void LogError(const char* context, VMXErrorCode error);
+
+/// Logs a plain diagnostic message to stderr.
+void LogMessage(const char* context, const char* message);
 
 }  // namespace frc::vmxpi

@@ -5,12 +5,17 @@ cc_library(
     name = "vmxpi-cpp.static",
     srcs = glob([
         "src/main/native/cpp/**",
+    ], exclude = [
+        "src/main/native/cpp/jni/**",
     ]),
     hdrs = glob(["src/main/native/include/**"]),
     strip_include_prefix = "src/main/native/include",
     visibility = ["//visibility:public"],
     deps = [
+        "//ntcore:ntcore.static",
+        "//wpimath:wpimath.static",
         "//wpilibc:wpilibc.static",
+        "//wpiutil:wpiutil.static",
     ],
 )
 
@@ -20,7 +25,10 @@ java_library(
     visibility = ["//visibility:public"],
     deps = [
         "//hal:hal-java",
+        "//ntcore:ntcore-java",
+        "//wpimath:wpimath-java",
         "//wpilibj",
+        "//wpiutil:wpiutil-java",
     ],
 )
 
@@ -29,6 +37,7 @@ cc_test(
     size = "small",
     srcs = glob(["src/test/native/cpp/**"]),
     deps = [
+        ":vmxpi-cpp.static",
         "//thirdparty/googletest:googletest.static",
     ],
 )
@@ -46,6 +55,7 @@ java_binary(
     srcs = ["src/dev/java/edu/wpi/first/wpilibj/vmxpi/DevMain.java"],
     main_class = "edu.wpi.first.wpilibj.vmxpi.DevMain",
     deps = [
+        ":vmxpi-java",
         "//hal:hal-java",
         "//ntcore:networktables-java",
         "//wpiutil:wpiutil-java",

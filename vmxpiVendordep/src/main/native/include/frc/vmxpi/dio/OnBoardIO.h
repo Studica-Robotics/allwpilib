@@ -6,8 +6,8 @@
 
 #include <memory>
 
-#include <frc/DigitalInput.h>
-#include <frc/DigitalOutput.h>
+#include <frc/vmxpi/dio/VMXPiDigitalInput.h>
+#include <frc/vmxpi/dio/VMXPiDigitalOutput.h>
 #include <units/time.h>
 
 namespace frc {
@@ -67,16 +67,16 @@ class OnBoardIO {
   void SetYellowLed(bool value);
 
  private:
-  frc::DigitalInput m_buttonA{0};
-  frc::DigitalOutput m_yellowLed{3};
+  frc::VMXPiDigitalInput m_buttonA{0};
+  frc::VMXPiDigitalOutput m_yellowLed{3};
 
   // DIO 1
-  std::unique_ptr<frc::DigitalInput> m_buttonB;
-  std::unique_ptr<frc::DigitalOutput> m_greenLed;
+  std::unique_ptr<frc::VMXPiDigitalInput> m_buttonB;
+  std::unique_ptr<frc::VMXPiDigitalOutput> m_greenLed;
 
   // DIO 2
-  std::unique_ptr<frc::DigitalInput> m_buttonC;
-  std::unique_ptr<frc::DigitalOutput> m_redLed;
+  std::unique_ptr<frc::VMXPiDigitalInput> m_buttonC;
+  std::unique_ptr<frc::VMXPiDigitalOutput> m_redLed;
 };
 
 /** @} */

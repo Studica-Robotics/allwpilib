@@ -2,7 +2,7 @@
   "fileName": "VMXPiVendordep.json",
   "name": "VMXPi-Vendordep",
   "version": "1.0.0",
-  "uuid": "1010372a-b446-46f4-b229-61e53a26a7dc",
+  "uuid": "4b4c87d2-7ee1-4ea5-8b6f-789cc721577b",
   "frcYear": "2026",
   "mavenUrls": [],
   "jsonUrl": "",
@@ -13,7 +13,23 @@
       "version": "wpilib"
     }
   ],
-  "jniDependencies": [],
+  "jniDependencies": [
+    {
+      "groupId": "edu.wpi.first.vmxpiVendordep",
+      "artifactId": "vmxpiVendordep-cpp",
+      "version": "wpilib",
+      "isJar": false,
+      "skipInvalidPlatforms": true,
+      "validPlatforms": [
+        "linuxarm32",
+        "linuxarm64",
+        "windowsx86-64",
+        "windowsx86",
+        "linuxx86-64",
+        "osxuniversal"
+      ]
+    }
+  ],
   "cppDependencies": [
     {
       "groupId": "edu.wpi.first.vmxpiVendordep",

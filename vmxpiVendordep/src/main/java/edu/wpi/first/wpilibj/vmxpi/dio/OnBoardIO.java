@@ -4,8 +4,6 @@
 
 package edu.wpi.first.wpilibj.vmxpi.dio;
 
-import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj.DigitalOutput;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 
@@ -16,17 +14,17 @@ import edu.wpi.first.wpilibj.Timer;
  * <p>DIO 0 - Button A (input only) DIO 1 - Button B (input) or Green LED (output) DIO 2 - Button C
  * (input) or Red LED (output) DIO 3 - Yellow LED (output only)
  */
-public class OnBoardIO {
-  private final DigitalInput m_buttonA = new DigitalInput(0);
-  private final DigitalOutput m_yellowLed = new DigitalOutput(3);
+public class OnBoardIO implements AutoCloseable {
+  private final VMXPiDigitalInput m_buttonA;
+  private final VMXPiDigitalOutput m_yellowLed;
 
   // DIO 1
-  private final DigitalInput m_buttonB;
-  private final DigitalOutput m_greenLed;
+  private final VMXPiDigitalInput m_buttonB;
+  private final VMXPiDigitalOutput m_greenLed;
 
   // DIO 2
-  private final DigitalInput m_buttonC;
-  private final DigitalOutput m_redLed;
+  private final VMXPiDigitalInput m_buttonC;
+  private final VMXPiDigitalOutput m_redLed;
 
   private static final double MESSAGE_INTERVAL = 1.0;
   private double m_nextMessageTime;
@@ -46,19 +44,21 @@ public class OnBoardIO {
    * @param dio2 Mode for DIO 2 (input = Button C, output = red LED)
    */
   public OnBoardIO(ChannelMode dio1, ChannelMode dio2) {
+    m_buttonA = new VMXPiDigitalInput(0);
+    m_yellowLed = new VMXPiDigitalOutput(3);
     if (dio1 == ChannelMode.INPUT) {
-      m_buttonB = new DigitalInput(1);
+      m_buttonB = new VMXPiDigitalInput(1);
       m_greenLed = null;
     } else {
-      m_greenLed = new DigitalOutput(1);
+      m_greenLed = new VMXPiDigitalOutput(1);
       m_buttonB = null;
     }
 
     if (dio2 == ChannelMode.INPUT) {
-      m_buttonC = new DigitalInput(2);
+      m_buttonC = new VMXPiDigitalInput(2);
       m_redLed = null;
     } else {
-      m_redLed = new DigitalOutput(2);
+      m_redLed = new VMXPiDigitalOutput(2);
       m_buttonC = null;
     }
   }
@@ -149,5 +149,24 @@ public class OnBoardIO {
    */
   public void setYellowLed(boolean value) {
     m_yellowLed.set(value);
+  }
+
+  /** Closes this object and releases its resources. */
+  @Override
+  public void close() {
+    m_buttonA.close();
+    m_yellowLed.close();
+    if (m_buttonB != null) {
+      m_buttonB.close();
+    }
+    if (m_buttonC != null) {
+      m_buttonC.close();
+    }
+    if (m_greenLed != null) {
+      m_greenLed.close();
+    }
+    if (m_redLed != null) {
+      m_redLed.close();
+    }
   }
 }

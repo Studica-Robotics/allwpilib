@@ -4,12 +4,11 @@
 
 package edu.wpi.first.wpilibj.vmxpi.can;
 
+import com.studica.vmx.VMXCAN;
+import com.studica.vmx.VMXCANMessage;
+import com.studica.vmx.VMXCANTimestampedMessage;
+import com.studica.vmx.VMXPi;
 import edu.wpi.first.wpilibj.vmxpi.VMXPiRuntime;
-
-import com.kauailabs.vmx.VMXCAN;
-import com.kauailabs.vmx.VMXCANMessage;
-import com.kauailabs.vmx.VMXCANTimestampedMessage;
-import com.kauailabs.vmx.VMXPi;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -27,15 +26,19 @@ public class VMXPiCAN implements AutoCloseable {
   private final Map<Integer, Long> m_lastNew = new HashMap<>();
 
   /** CAN frame data. */
+  @SuppressWarnings("MemberName")
   public static class CANData {
     /** Contents of the CAN packet. */
     public final byte[] data = new byte[8];
+
     /** Length of packet in bytes. */
     public int length;
+
     /** CAN frame timestamp in milliseconds. */
     public long timestamp;
   }
 
+  @SuppressWarnings("MemberName")
   private static final class CachedMessage {
     final byte[] data = new byte[8];
     int length;
@@ -44,10 +47,12 @@ public class VMXPiCAN implements AutoCloseable {
     boolean valid;
   }
 
+  /** Creates a new {@link VMXPiCAN} instance. */
   public VMXPiCAN(int deviceId) {
     this(deviceId, 0, 0);
   }
 
+  /** Creates a new {@link VMXPiCAN} instance. */
   public VMXPiCAN(int deviceId, int deviceManufacturer, int deviceType) {
     m_deviceId = deviceId;
     m_deviceManufacturer = deviceManufacturer;
@@ -60,7 +65,7 @@ public class VMXPiCAN implements AutoCloseable {
     id |= (long) (m_deviceType & 0x1F) << 24;
     id |= (long) (m_deviceManufacturer & 0xFF) << 16;
     id |= (long) (apiId & 0x3FF) << 6;
-    id |= (long) (m_deviceId & 0x3F);
+    id |= m_deviceId & 0x3F;
     return id;
   }
 
@@ -73,26 +78,38 @@ public class VMXPiCAN implements AutoCloseable {
     if (data != null && size > 0) {
       System.arraycopy(data, 0, payload, 0, size);
     }
-    VMXCANMessage message = new VMXCANMessage();
-    message.setMessageID(messageId);
-    message.setData(payload);
-    message.setDataSize((short) size);
-    int[] error = new int[1];
-    m_vmx.getCAN().SendMessage(message, periodMs, error);
+    synchronized (VMXPiRuntime.getLock()) {
+      VMXCANMessage message = new VMXCANMessage();
+      try {
+        message.setMessageID(messageId);
+        message.setData(payload);
+        message.setDataSize((short) size);
+        int[] error = new int[1];
+        if (!m_vmx.getCAN().SendMessage(message, periodMs, error)) {
+          VMXPiRuntime.logError("CAN send", error[0]);
+        }
+      } finally {
+        message.delete();
+      }
+    }
   }
 
+  /** Writes the packet. */
   public void writePacket(byte[] data, int apiId) {
     send(createId(apiId), data, data == null ? 0 : data.length, 0);
   }
 
+  /** Writes the packet repeating. */
   public void writePacketRepeating(byte[] data, int apiId, int repeatMs) {
     send(createId(apiId), data, data == null ? 0 : data.length, repeatMs);
   }
 
+  /** Writes the rtr frame. */
   public void writeRTRFrame(int length, int apiId) {
     send(createId(apiId) | kRemoteFrameFlag, null, length, 0);
   }
 
+  /** Stops the packet repeating. */
   public void stopPacketRepeating(int apiId) {
     send(createId(apiId), null, 0, -1);
   }
@@ -107,26 +124,30 @@ public class VMXPiCAN implements AutoCloseable {
     }
     VMXCAN can = m_vmx.getCAN();
     VMXCANTimestampedMessage message = new VMXCANTimestampedMessage();
-    BigInteger[] sysTimestamp = new BigInteger[1];
-    boolean[] alreadyRetrieved = new boolean[1];
-    int[] error = new int[1];
-    if (!can.GetBlackboardEntry(stream, createId(apiId), message, sysTimestamp,
-        alreadyRetrieved, error)) {
-      return null;
+    try {
+      BigInteger[] sysTimestamp = new BigInteger[1];
+      boolean[] alreadyRetrieved = new boolean[1];
+      int[] error = new int[1];
+      if (!can.GetBlackboardEntry(
+          stream, createId(apiId), message, sysTimestamp, alreadyRetrieved, error)) {
+        return null;
+      }
+      CachedMessage cached = new CachedMessage();
+      int length = Math.max(0, Math.min(Short.toUnsignedInt(message.getDataSize()), 8));
+      byte[] payload = message.getData();
+      System.arraycopy(payload, 0, cached.data, 0, Math.min(length, payload.length));
+      cached.length = length;
+      BigInteger sysTime = message.getSysTimeStampUS();
+      if (sysTime == null && sysTimestamp[0] != null) {
+        sysTime = sysTimestamp[0];
+      }
+      cached.sysTimestampUs = sysTime == null ? 0L : sysTime.longValue();
+      cached.timestamp = cached.sysTimestampUs / 1000L;
+      cached.valid = true;
+      return cached;
+    } finally {
+      message.delete();
     }
-    CachedMessage cached = new CachedMessage();
-    int length = Math.max(0, Math.min(Short.toUnsignedInt(message.getDataSize()), 8));
-    byte[] payload = message.getData();
-    System.arraycopy(payload, 0, cached.data, 0, Math.min(length, payload.length));
-    cached.length = length;
-    BigInteger sysTime = message.getSysTimeStampUS();
-    if (sysTime == null && sysTimestamp[0] != null) {
-      sysTime = sysTimestamp[0];
-    }
-    cached.sysTimestampUs = sysTime == null ? 0L : sysTime.longValue();
-    cached.timestamp = cached.sysTimestampUs / 1000L;
-    cached.valid = true;
-    return cached;
   }
 
   private static void copyTo(CachedMessage cached, CANData data) {
@@ -136,54 +157,67 @@ public class VMXPiCAN implements AutoCloseable {
     data.timestamp = cached.timestamp;
   }
 
-  public synchronized boolean readPacketNew(int apiId, CANData data) {
-    CachedMessage cached = poll(apiId);
-    if (cached == null) {
-      return false;
+  /** Reads the packet new. */
+  public boolean readPacketNew(int apiId, CANData data) {
+    synchronized (VMXPiRuntime.getLock()) {
+      CachedMessage cached = poll(apiId);
+      if (cached == null) {
+        return false;
+      }
+      Long last = m_lastNew.get(apiId);
+      if (last != null && last == cached.sysTimestampUs) {
+        return false;
+      }
+      m_lastNew.put(apiId, cached.sysTimestampUs);
+      copyTo(cached, data);
+      return true;
     }
-    Long last = m_lastNew.get(apiId);
-    if (last != null && last == cached.sysTimestampUs) {
-      return false;
-    }
-    m_lastNew.put(apiId, cached.sysTimestampUs);
-    copyTo(cached, data);
-    return true;
   }
 
-  public synchronized boolean readPacketLatest(int apiId, CANData data) {
-    CachedMessage cached = poll(apiId);
-    if (cached != null) {
-      m_cache.put(apiId, cached);
+  /** Reads the packet latest. */
+  public boolean readPacketLatest(int apiId, CANData data) {
+    synchronized (VMXPiRuntime.getLock()) {
+      CachedMessage cached = poll(apiId);
+      if (cached != null) {
+        m_cache.put(apiId, cached);
+      }
+      CachedMessage latest = m_cache.get(apiId);
+      if (latest == null || !latest.valid) {
+        return false;
+      }
+      copyTo(latest, data);
+      return true;
     }
-    CachedMessage latest = m_cache.get(apiId);
-    if (latest == null || !latest.valid) {
-      return false;
-    }
-    copyTo(latest, data);
-    return true;
   }
 
-  public synchronized boolean readPacketTimeout(int apiId, int timeoutMs, CANData data) {
-    CachedMessage cached = poll(apiId);
-    if (cached != null) {
-      m_cache.put(apiId, cached);
+  /** Reads the packet timeout. */
+  public boolean readPacketTimeout(int apiId, int timeoutMs, CANData data) {
+    synchronized (VMXPiRuntime.getLock()) {
+      CachedMessage cached = poll(apiId);
+      if (cached != null) {
+        m_cache.put(apiId, cached);
+      }
+      CachedMessage latest = m_cache.get(apiId);
+      if (latest == null || !latest.valid) {
+        return false;
+      }
+      long nowMs = getTimestampBaseTime();
+      if (nowMs < latest.timestamp || nowMs - latest.timestamp > timeoutMs) {
+        return false;
+      }
+      copyTo(latest, data);
+      return true;
     }
-    CachedMessage latest = m_cache.get(apiId);
-    if (latest == null || !latest.valid) {
-      return false;
-    }
-    long nowMs = getTimestampBaseTime();
-    if (nowMs < latest.timestamp || nowMs - latest.timestamp > timeoutMs) {
-      return false;
-    }
-    copyTo(latest, data);
-    return true;
   }
 
+  /** Returns the timestamp base time. */
   public static long getTimestampBaseTime() {
     return VMXPiRuntime.getTimestampBaseTime();
   }
 
+  /** Closes this object and releases its resources. */
   @Override
-  public void close() {}
+  public void close() {
+    // The CAN receive stream is shared process-wide by VMXPiRuntime.
+  }
 }

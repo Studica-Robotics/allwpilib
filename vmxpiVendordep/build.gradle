@@ -13,6 +13,49 @@ evaluationDependsOn(":wpilibj")
 
 apply from: "${rootDir}/shared/javacpp/setupBuild.gradle"
 
+// com/studica/vmx is generated SWIG code; keep it out of the style checks.
+tasks.withType(Checkstyle).configureEach {
+    exclude '**/com/studica/vmx/**'
+}
+tasks.withType(Pmd).configureEach {
+    exclude '**/com/studica/vmx/**'
+}
+spotless {
+    java {
+        target = fileTree('.') {
+            include '**/*.java'
+            exclude '**/build/**', '**/build-*/**', '**/bin/**', 'src/generated/**', 'src/main/java/com/studica/vmx/**'
+        }
+    }
+}
+
+tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {
+    excludeFilter = file("${projectDir}/spotbugs-exclude.xml")
+}
+
+def vmxpiSdkCandidates = [
+    System.getenv('VMXPI_SDK_DIR'),
+    '/home/linux/Downloads/vmxpi',
+    '/usr/local',
+    '/opt/vmxpi'
+].findAll { it != null && !it.isEmpty() }
+def vmxpiSdkDir = vmxpiSdkCandidates.find { new File(it, 'VMXPi.h').isFile() }
+if (vmxpiSdkDir == null) {
+    throw new GradleException(
+    'VMXPi SDK not found. Set VMXPI_SDK_DIR to the directory containing VMXPi.h and libvmxpi_hal_cpp.')
+}
+def jdkHome = System.getProperty('java.home')
+def jdkIncludeDirs = []
+if (jdkHome != null) {
+    jdkIncludeDirs.add("${jdkHome}/include")
+    ['linux', 'darwin', 'win32'].each { osName ->
+        def dir = new File(jdkHome, "include/${osName}")
+        if (dir.isDirectory()) {
+            jdkIncludeDirs.add(dir.absolutePath)
+        }
+    }
+}
+
 dependencies {
     implementation project(":wpiutil")
     implementation project(":wpinet")
@@ -35,6 +78,16 @@ model {
         all {
             if (!it.buildable || !(it instanceof NativeBinarySpec)) {
                 return
+            }
+            it.cppCompiler.args "-I${vmxpiSdkDir}"
+            jdkIncludeDirs.each { dir ->
+                it.cppCompiler.args "-I${dir}"
+            }
+            it.cppCompiler.args '-Wno-error=strict-aliasing'
+            if (it.targetPlatform.operatingSystem.name == 'linux') {
+                it.linker.args "-L${vmxpiSdkDir}",
+                        '-lvmxpi_hal_cpp',
+                        "-Wl,-rpath,${vmxpiSdkDir}"
             }
             lib project: ":wpilibc", library: "wpilibc", linkage: "shared"
             project(":ntcore").addNtcoreDependency(it, "shared")

@@ -4,6 +4,9 @@
 
 #include <frc/vmxpi/dio/VMXPiDigitalOutput.h>
 
+#include <algorithm>
+#include <mutex>
+
 #include <frc/vmxpi/detail/VMXPiRuntime.h>
 
 #include <VMXErrors.h>
@@ -19,6 +22,7 @@ VMXPiDigitalOutput::VMXPiDigitalOutput(int channel)
   if (!m_vmx || !m_vmx->IsOpen()) {
     return;
   }
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   VMXErrorCode error = 0;
   DIOConfig config(DIOConfig::OutputMode::PUSHPULL);
   if (!m_vmx->io.ActivateSinglechannelResource(
@@ -30,6 +34,7 @@ VMXPiDigitalOutput::VMXPiDigitalOutput(int channel)
 }
 
 VMXPiDigitalOutput::~VMXPiDigitalOutput() {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() && !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
     m_vmx->io.DeallocateResource(m_resource, &error);
@@ -37,6 +42,7 @@ VMXPiDigitalOutput::~VMXPiDigitalOutput() {
 }
 
 void VMXPiDigitalOutput::Set(bool value) {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;
@@ -47,6 +53,7 @@ void VMXPiDigitalOutput::Set(bool value) {
 }
 
 bool VMXPiDigitalOutput::Get() const {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
   bool value = false;
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
@@ -63,6 +70,8 @@ void VMXPiDigitalOutput::Toggle() {
 }
 
 void VMXPiDigitalOutput::PulseMicroseconds(int microseconds) {
+  std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  microseconds = std::max(microseconds, 0);
   if (m_vmx && m_vmx->IsOpen() &&
       !INVALID_VMX_RESOURCE_HANDLE(m_resource)) {
     VMXErrorCode error = 0;

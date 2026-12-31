@@ -12,6 +12,11 @@
 
 namespace frc::vmxpi {
 
+std::recursive_mutex& GetLock() {
+  static std::recursive_mutex lock;
+  return lock;
+}
+
 std::shared_ptr<VMXPi> GetSharedVMXPi() {
   static std::shared_ptr<VMXPi> instance =
       std::make_shared<VMXPi>(true, 50);
@@ -19,6 +24,7 @@ std::shared_ptr<VMXPi> GetSharedVMXPi() {
 }
 
 VMXResourceHandle GetSharedI2CResource() {
+  std::lock_guard<std::recursive_mutex> lock{GetLock()};
   static std::once_flag initFlag;
   static VMXResourceHandle handle =
       CREATE_VMX_RESOURCE_HANDLE(VMXResourceType::Undefined,
@@ -45,6 +51,7 @@ VMXResourceHandle GetSharedI2CResource() {
 }
 
 VMXCANReceiveStreamHandle GetSharedCANReceiveStream() {
+  std::lock_guard<std::recursive_mutex> lock{GetLock()};
   static std::once_flag initFlag;
   static VMXCANReceiveStreamHandle handle = 0;
   static bool initialized = false;
@@ -60,6 +67,10 @@ VMXCANReceiveStreamHandle GetSharedCANReceiveStream() {
     }
     if (!vmx->can.EnableReceiveStreamBlackboard(handle, true, &error)) {
       LogError("CAN receive stream blackboard enable", error);
+      return;
+    }
+    if (!vmx->can.SetMode(VMXCAN::VMXCAN_NORMAL, &error)) {
+      LogError("CAN mode normal", error);
     }
     initialized = true;
   });
@@ -69,6 +80,10 @@ VMXCANReceiveStreamHandle GetSharedCANReceiveStream() {
 void LogError(const char* context, VMXErrorCode error) {
   std::fprintf(stderr, "VMXPi %s: %s (%d)\n", context,
                GetVMXErrorString(error), static_cast<int>(error));
+}
+
+void LogMessage(const char* context, const char* message) {
+  std::fprintf(stderr, "VMXPi %s: %s\n", context, message);
 }
 
 }  // namespace frc::vmxpi
