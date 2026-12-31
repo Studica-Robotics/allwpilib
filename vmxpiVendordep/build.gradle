@@ -29,8 +29,10 @@ spotless {
     }
 }
 
-tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {
-    excludeFilter = file("${projectDir}/spotbugs-exclude.xml")
+tasks.matching { it.name.startsWith('spotbugs') }.configureEach {
+    if (it.hasProperty('excludeFilter')) {
+        it.excludeFilter = file("${projectDir}/spotbugs-exclude.xml")
+    }
 }
 
 def vmxpiSdkCandidates = [
