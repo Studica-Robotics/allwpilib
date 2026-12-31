@@ -1061,11 +1061,11 @@ public class vmxpiVendordepJNI {
 
   static {
     try {
-      edu.wpi.first.util.RuntimeLoader.loadLibrary("vmxpiVendordep");
-    } catch (java.io.IOException e) {
+      System.loadLibrary("vmxpiVendordep");
+    } catch (UnsatisfiedLinkError e) {
       try {
-        edu.wpi.first.util.RuntimeLoader.loadLibrary("vmxpiVendordepd");
-      } catch (java.io.IOException e2) {
+        System.loadLibrary("vmxpiVendordepd");
+      } catch (UnsatisfiedLinkError e2) {
         e2.addSuppressed(e);
         throw new ExceptionInInitializerError(e2);
       }
