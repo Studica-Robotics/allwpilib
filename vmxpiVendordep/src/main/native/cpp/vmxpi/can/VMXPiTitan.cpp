@@ -1,3 +1,7 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
 #include <frc/vmxpi/can/VMXPiTitan.h>
 
 #include <cmath>
@@ -30,7 +34,9 @@ VMXPiTitan::VMXPiTitan(const uint8_t& canID, const uint16_t& motorFreq, const fl
     distPerTick_2 = distPerTick;
     distPerTick_3 = distPerTick;
     if (!vmx_ || !vmx_->IsOpen()) {
-        vmxpi::LogMessage("VMXPiTitan", "VMXPi not open");
+        if (!vmxpi::IsSimulation()) {
+            vmxpi::LogMessage("VMXPiTitan", "VMXPi not open");
+        }
         return;
     }
     canrxhandle = vmxpi::GetSharedCANReceiveStream();
@@ -162,12 +168,12 @@ void VMXPiTitan::Enable(bool enable)
     if (enable)
     {
         VMXPiTitan::Write(GetAddress(VMXPI_TITAN_DISABLED_FLAG), data, VMXCAN_SEND_PERIOD_STOP_REPEATING);
-        VMXPiTitan::Write(GetAddress(VMXPI_TITAN_ENABLED_FLAG), data, 100);
+        VMXPiTitan::Write(GetAddress(VMXPI_TITAN_ENABLED_FLAG), data, VMXPI_TITAN_TITAN_CAN_KEEPALIVE_MS);
     }
     else
     {
         VMXPiTitan::Write(GetAddress(VMXPI_TITAN_ENABLED_FLAG), data, VMXCAN_SEND_PERIOD_STOP_REPEATING);
-        VMXPiTitan::Write(GetAddress(VMXPI_TITAN_DISABLED_FLAG), data, 100);
+        VMXPiTitan::Write(GetAddress(VMXPI_TITAN_DISABLED_FLAG), data, VMXPI_TITAN_TITAN_CAN_KEEPALIVE_MS);
         for (int i = 0; i < 4; i++)
             lastDuty_[i] = 0;
     }

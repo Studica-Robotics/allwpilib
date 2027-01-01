@@ -1,3 +1,7 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
 #include <frc/vmxpi/can/VMXPiParsec.h>
 #include <VMXPi.h>
 #include <cstring>
@@ -47,7 +51,9 @@ VMXPiParsec::VMXPiParsec(uint8_t canID, std::shared_ptr<VMXPi> vmx)
 
     if (!vmx_ || !vmx_->IsOpen())
     {
-        vmxpi::LogMessage("VMXPiParsec", "VMXPi not open");
+        if (!vmxpi::IsSimulation()) {
+            vmxpi::LogMessage("VMXPiParsec", "VMXPi not open");
+        }
         return;
     }
 

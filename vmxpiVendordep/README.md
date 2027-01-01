@@ -70,6 +70,33 @@ boolean pressed = button.get();
 button.close();
 ```
 
+## Simulation
+
+In WPILib simulation (`frc::RobotBase::IsSimulation()` / `RobotBase.isSimulation()`)
+the process-wide runtime never creates a `VMXPi` instance, so no VMXPi hardware is
+opened. Drivers can still be constructed; setters are no-ops and getters return
+zero/false defaults. `VMXPiGyro` additionally honors the `Gyro:VMXPiGyro` SimDevice
+when HAL simulation is running. Passing an explicitly opened `std::shared_ptr<VMXPi>`
+to a C++ driver constructor still uses that instance.
+
+## Regenerating the Java bindings
+
+The sources under `src/main/java/com/studica/vmx` and
+`src/main/native/cpp/jni/vmxpiVendordepJAVA_wrap.*` are generated from
+`src/main/swig/vmxpiVendordep.i` and the SDK headers. They were generated with
+SWIG 4.0.2; later SWIG releases change the generated Java signatures. To verify
+or regenerate:
+
+```sh
+export VMXPI_SDK_DIR=/path/to/vmxpi-sdk
+export SWIG=/path/to/swig-4.0.2
+python3 vmxpiVendordep/scripts/regenerate-swig.py --check
+python3 vmxpiVendordep/scripts/regenerate-swig.py
+```
+
+The script adds the JNI library loader and the two `@SuppressWarnings("this-escape")`
+annotations that the checked-in generated sources carry.
+
 ## Notes
 
 - All VMXPi SDK access from the process is serialized through a shared recursive
@@ -78,3 +105,6 @@ button.close();
 - The VMXPi next to the board is a fixed onboard device: `VMXPiNavX` accepts the
   Studica `NavXComType`/update-rate constructors for API compatibility, but the
   onboard AHRS always uses the process-wide VMXPi instance.
+- SDK errors and warnings are reported through the WPILib error reporter
+  (`FRC_ReportError`/`FRC_ReportWarning` in C++, `DriverStation` in Java) instead
+  of writing directly to stderr.

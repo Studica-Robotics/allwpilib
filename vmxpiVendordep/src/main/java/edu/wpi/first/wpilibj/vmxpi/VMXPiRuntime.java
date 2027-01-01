@@ -10,6 +10,9 @@ import com.studica.vmx.VMXChannelCapability;
 import com.studica.vmx.VMXChannelInfo;
 import com.studica.vmx.VMXIO;
 import com.studica.vmx.VMXPi;
+import com.studica.vmx.vmxpiVendordep;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
 import java.math.BigInteger;
 
 /** Process-wide VMXPi SDK access. */
@@ -30,27 +33,33 @@ public final class VMXPiRuntime {
 
   /** Logs a VMXPi SDK error. */
   public static void logError(String context, int error) {
-    System.err.printf("VMXPi %s: error %d%n", context, error);
+    DriverStation.reportError(
+        "VMXPi " + context + ": " + vmxpiVendordep.GetVMXErrorString(error) + " (" + error + ")",
+        false);
   }
 
-  /** Returns the vmx pi. */
+  /** Returns the process-wide VMXPi instance, or null in simulation. */
   public static VMXPi getVMXPi() {
     synchronized (s_lock) {
       if (s_vmx == null) {
+        if (RobotBase.isSimulation()) {
+          // Never open real VMXPi hardware in simulation.
+          return null;
+        }
         s_vmx = new VMXPi(true, (short) 50);
       }
       return s_vmx;
     }
   }
 
-  /** Returns the 2 c resource. */
+  /** Returns the shared I2C resource, or -1 when the VMXPi is unavailable. */
   public static int getI2CResource() {
     synchronized (s_lock) {
       if (s_i2cInitialized) {
         return s_i2cResource;
       }
       VMXPi vmx = getVMXPi();
-      if (vmx.IsOpen()) {
+      if (vmx != null && vmx.IsOpen()) {
         VMXIO io = vmx.getIO();
         short sda = io.GetSoleChannelIndex(VMXChannelCapability.I2C_SDA);
         short scl = io.GetSoleChannelIndex(VMXChannelCapability.I2C_SCL);
@@ -70,14 +79,14 @@ public final class VMXPiRuntime {
     }
   }
 
-  /** Returns the can receive stream. */
+  /** Returns the shared CAN receive stream, or 0 when the VMXPi is unavailable. */
   public static long getCANReceiveStream() {
     synchronized (s_lock) {
       if (s_canInitialized) {
         return s_canStream;
       }
       VMXPi vmx = getVMXPi();
-      if (vmx.IsOpen()) {
+      if (vmx != null && vmx.IsOpen()) {
         VMXCAN can = vmx.getCAN();
         long[] handle = new long[1];
         int[] error = new int[1];

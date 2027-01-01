@@ -36,30 +36,6 @@ public class VMXCANMessage {
     }
   }
 
-  public void setMessageID(long value) {
-    vmxpiVendordepJNI.VMXCANMessage_messageID_set(swigCPtr, this, value);
-  }
-
-  public long getMessageID() {
-    return vmxpiVendordepJNI.VMXCANMessage_messageID_get(swigCPtr, this);
-  }
-
-  public void setDataSize(short value) {
-    vmxpiVendordepJNI.VMXCANMessage_dataSize_set(swigCPtr, this, value);
-  }
-
-  public short getDataSize() {
-    return vmxpiVendordepJNI.VMXCANMessage_dataSize_get(swigCPtr, this);
-  }
-
-  public void setData(SWIGTYPE_p_unsigned_char p_data_in, short len) {
-    vmxpiVendordepJNI.VMXCANMessage_setData(swigCPtr, this, SWIGTYPE_p_unsigned_char.getCPtr(p_data_in), len);
-  }
-
-  public void getData(SWIGTYPE_p_unsigned_char p_data_out, short len) {
-    vmxpiVendordepJNI.VMXCANMessage_getData(swigCPtr, this, SWIGTYPE_p_unsigned_char.getCPtr(p_data_out), len);
-  }
-
   /** Copies {@code value} into the fixed 8-byte CAN payload, zero-padding the rest. */
   public void setData(byte[] value) {
     DirectBuffer buffer = new DirectBuffer(8);
@@ -86,6 +62,30 @@ public class VMXCANMessage {
     } finally {
       buffer.delete();
     }
+  }
+
+  public void setMessageID(long value) {
+    vmxpiVendordepJNI.VMXCANMessage_messageID_set(swigCPtr, this, value);
+  }
+
+  public long getMessageID() {
+    return vmxpiVendordepJNI.VMXCANMessage_messageID_get(swigCPtr, this);
+  }
+
+  public void setDataSize(short value) {
+    vmxpiVendordepJNI.VMXCANMessage_dataSize_set(swigCPtr, this, value);
+  }
+
+  public short getDataSize() {
+    return vmxpiVendordepJNI.VMXCANMessage_dataSize_get(swigCPtr, this);
+  }
+
+  public void setData(SWIGTYPE_p_unsigned_char p_data_in, short len) {
+    vmxpiVendordepJNI.VMXCANMessage_setData(swigCPtr, this, SWIGTYPE_p_unsigned_char.getCPtr(p_data_in), len);
+  }
+
+  public void getData(SWIGTYPE_p_unsigned_char p_data_out, short len) {
+    vmxpiVendordepJNI.VMXCANMessage_getData(swigCPtr, this, SWIGTYPE_p_unsigned_char.getCPtr(p_data_out), len);
   }
 
   public VMXCANMessage() {

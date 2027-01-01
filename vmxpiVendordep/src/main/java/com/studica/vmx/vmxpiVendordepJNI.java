@@ -509,8 +509,6 @@ public class vmxpiVendordepJNI {
   public final static native int VMXCAN_SEND_PERIOD_STOP_REPEATING_get();
   public final static native void VMXCANMessage_messageID_set(long jarg1, VMXCANMessage jarg1_, long jarg2);
   public final static native long VMXCANMessage_messageID_get(long jarg1, VMXCANMessage jarg1_);
-  public final static native void VMXCANMessage_data_set(long jarg1, VMXCANMessage jarg1_, long jarg2);
-  public final static native long VMXCANMessage_data_get(long jarg1, VMXCANMessage jarg1_);
   public final static native void VMXCANMessage_dataSize_set(long jarg1, VMXCANMessage jarg1_, short jarg2);
   public final static native short VMXCANMessage_dataSize_get(long jarg1, VMXCANMessage jarg1_);
   public final static native void VMXCANMessage_setData(long jarg1, VMXCANMessage jarg1_, long jarg2, short jarg3);
@@ -1067,7 +1065,15 @@ public class vmxpiVendordepJNI {
         System.loadLibrary("vmxpiVendordepd");
       } catch (UnsatisfiedLinkError e2) {
         e2.addSuppressed(e);
-        throw new ExceptionInInitializerError(e2);
+        ExceptionInInitializerError error =
+            new ExceptionInInitializerError(
+                "Unable to load the VMXPi native library (vmxpiVendordep or vmxpiVendordepd). "
+                    + "Check that the vendordep JNI library is on java.library.path ("
+                    + System.getProperty("java.library.path")
+                    + "): "
+                    + e2.getMessage());
+        error.initCause(e2);
+        throw error;
       }
     }
     swig_module_init();

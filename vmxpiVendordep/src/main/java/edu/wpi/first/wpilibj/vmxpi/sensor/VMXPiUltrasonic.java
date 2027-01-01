@@ -31,7 +31,7 @@ public class VMXPiUltrasonic implements AutoCloseable {
     m_pingOutput = new VMXPiDigitalOutput(pingChannel);
     m_vmx = VMXPiRuntime.getVMXPi();
     synchronized (VMXPiRuntime.getLock()) {
-      if (!m_vmx.IsOpen()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
         return;
       }
       VMXIO io = m_vmx.getIO();
@@ -90,7 +90,7 @@ public class VMXPiUltrasonic implements AutoCloseable {
     long deadline;
     synchronized (VMXPiRuntime.getLock()) {
       m_lastPulseMicroseconds = 0;
-      if (!m_vmx.IsOpen() || m_echoResource < 0) {
+      if (m_vmx == null || !m_vmx.IsOpen() || m_echoResource < 0) {
         return;
       }
       int[] error = new int[1];
@@ -159,7 +159,7 @@ public class VMXPiUltrasonic implements AutoCloseable {
   public void close() {
     m_pingOutput.close();
     synchronized (VMXPiRuntime.getLock()) {
-      if (m_echoResource >= 0 && m_vmx.IsOpen()) {
+      if (m_echoResource >= 0 && m_vmx != null && m_vmx.IsOpen()) {
         int[] error = new int[1];
         if (!m_vmx.getIO().DeallocateResource(m_echoResource, error)) {
           VMXPiRuntime.logError("Ultrasonic deallocate", error[0]);

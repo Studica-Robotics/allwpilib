@@ -137,7 +137,12 @@ public class VMXPiNavx3 implements AutoCloseable {
 
   /** CAN address for this device: NAVX3_BASE + NAVX3_OFFSET * index + canID. */
   public long getAddress(int index) {
-    return NAVX3_BASE + (long) NAVX3_OFFSET * index + m_canID;
+    return getAddressForCanID(m_canID, index);
+  }
+
+  /** CAN address for any canID (for scanning). */
+  public static long getAddressForCanID(int canID, int index) {
+    return NAVX3_BASE + (long) NAVX3_OFFSET * index + canID;
   }
 
   /** False if the CAN receive stream couldn't be opened. */

@@ -11070,39 +11070,6 @@ SWIGEXPORT jlong JNICALL Java_com_studica_vmx_vmxpiVendordepJNI_VMXCANMessage_1m
 }
 
 
-SWIGEXPORT void JNICALL Java_com_studica_vmx_vmxpiVendordepJNI_VMXCANMessage_1data_1set(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jlong jarg2) {
-  sVMXCANMessage *arg1 = (sVMXCANMessage *) 0 ;
-  uint8_t *arg2 ;
-  
-  (void)jenv;
-  (void)jcls;
-  (void)jarg1_;
-  arg1 = *(sVMXCANMessage **)&jarg1; 
-  arg2 = *(uint8_t **)&jarg2; 
-  {
-    size_t ii;
-    uint8_t *b = (uint8_t *) arg1->data;
-    for (ii = 0; ii < (size_t)8; ii++) b[ii] = *((uint8_t *) arg2 + ii);
-  }
-  
-}
-
-
-SWIGEXPORT jlong JNICALL Java_com_studica_vmx_vmxpiVendordepJNI_VMXCANMessage_1data_1get(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_) {
-  jlong jresult = 0 ;
-  sVMXCANMessage *arg1 = (sVMXCANMessage *) 0 ;
-  uint8_t *result = 0 ;
-  
-  (void)jenv;
-  (void)jcls;
-  (void)jarg1_;
-  arg1 = *(sVMXCANMessage **)&jarg1; 
-  result = (uint8_t *)(uint8_t *) ((arg1)->data);
-  *(uint8_t **)&jresult = result; 
-  return jresult;
-}
-
-
 SWIGEXPORT void JNICALL Java_com_studica_vmx_vmxpiVendordepJNI_VMXCANMessage_1dataSize_1set(JNIEnv *jenv, jclass jcls, jlong jarg1, jobject jarg1_, jshort jarg2) {
   sVMXCANMessage *arg1 = (sVMXCANMessage *) 0 ;
   uint8_t arg2 ;

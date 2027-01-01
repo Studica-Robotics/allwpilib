@@ -29,7 +29,7 @@ public class VMXPiPWM implements AutoCloseable {
     m_channel = channel;
     m_vmx = VMXPiRuntime.getVMXPi();
     synchronized (VMXPiRuntime.getLock()) {
-      if (!m_vmx.IsOpen()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
         return;
       }
       VMXIO io = m_vmx.getIO();
@@ -136,7 +136,7 @@ public class VMXPiPWM implements AutoCloseable {
   @Override
   public void close() {
     synchronized (VMXPiRuntime.getLock()) {
-      if (m_resource >= 0 && m_vmx.IsOpen()) {
+      if (m_resource >= 0 && m_vmx != null && m_vmx.IsOpen()) {
         int[] error = new int[1];
         if (!m_vmx.getIO().DeallocateResource(m_resource, error)) {
           VMXPiRuntime.logError("PWM deallocate", error[0]);

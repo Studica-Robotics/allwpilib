@@ -152,6 +152,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the pitch. */
   public float getPitch() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetPitch();
     }
   }
@@ -159,6 +162,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the roll. */
   public float getRoll() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRoll();
     }
   }
@@ -166,6 +172,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the yaw. */
   public float getYaw() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetYaw();
     }
   }
@@ -173,6 +182,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the compass heading. */
   public float getCompassHeading() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetCompassHeading();
     }
   }
@@ -191,6 +203,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Performs the zero yaw operation. */
   public void zeroYaw() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       ahrs().ZeroYaw();
     }
   }
@@ -198,6 +213,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns whether calibrating. */
   public boolean isCalibrating() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return ahrs().IsCalibrating();
     }
   }
@@ -205,6 +223,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns whether connected. */
   public boolean isConnected() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return ahrs().IsConnected();
     }
   }
@@ -212,6 +233,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Performs the reset operation. */
   public void reset() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       ahrs().Reset();
     }
   }
@@ -219,6 +243,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the last sensor timestamp. */
   public long getLastSensorTimestamp() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0L;
+      }
       return ahrs().GetLastSensorTimestamp();
     }
   }
@@ -226,6 +253,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the world linear accel x. */
   public float getWorldLinearAccelX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetWorldLinearAccelX();
     }
   }
@@ -233,6 +263,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the world linear accel y. */
   public float getWorldLinearAccelY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetWorldLinearAccelY();
     }
   }
@@ -240,6 +273,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the world linear accel z. */
   public float getWorldLinearAccelZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetWorldLinearAccelZ();
     }
   }
@@ -267,6 +303,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
 
   private float[] velocityXY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return new float[] {0.0f, 0.0f};
+      }
       float vx = ahrs().GetVelocityX();
       float vy = ahrs().GetVelocityY();
       if (m_swapAxes) {
@@ -281,6 +320,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the velocity z. */
   public float getVelocityZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       float vz = ahrs().GetVelocityZ();
       return m_invertZ ? -vz : vz;
     }
@@ -289,6 +331,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the displacement x. */
   public float getDisplacementX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetDisplacementX();
     }
   }
@@ -296,6 +341,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the displacement y. */
   public float getDisplacementY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetDisplacementY();
     }
   }
@@ -303,6 +351,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the displacement z. */
   public float getDisplacementZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetDisplacementZ();
     }
   }
@@ -327,6 +378,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the angle. */
   public double getAngle() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return m_angleAdjustment;
+      }
       return ahrs().GetAngle() + m_angleAdjustment;
     }
   }
@@ -334,6 +388,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the rate. */
   public double getRate() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return ahrs().GetRate();
     }
   }
@@ -351,6 +408,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw gyro x. */
   public float getRawGyroX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawGyroX();
     }
   }
@@ -358,6 +418,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw gyro y. */
   public float getRawGyroY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawGyroY();
     }
   }
@@ -365,6 +428,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw gyro z. */
   public float getRawGyroZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawGyroZ();
     }
   }
@@ -372,6 +438,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw accel x. */
   public float getRawAccelX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawAccelX();
     }
   }
@@ -379,6 +448,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw accel y. */
   public float getRawAccelY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawAccelY();
     }
   }
@@ -386,6 +458,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw accel z. */
   public float getRawAccelZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawAccelZ();
     }
   }
@@ -393,6 +468,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw mag x. */
   public float getRawMagX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawMagX();
     }
   }
@@ -400,6 +478,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw mag y. */
   public float getRawMagY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawMagY();
     }
   }
@@ -407,6 +488,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the raw mag z. */
   public float getRawMagZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetRawMagZ();
     }
   }
@@ -414,6 +498,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the barometric pressure. */
   public float getBarometricPressure() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetBarometricPressure();
     }
   }
@@ -421,6 +508,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the altitude. */
   public float getAltitude() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetAltitude();
     }
   }
@@ -428,6 +518,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns whether altitude valid. */
   public boolean isAltitudeValid() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return ahrs().IsAltitudeValid();
     }
   }
@@ -435,6 +528,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the fused heading. */
   public float getFusedHeading() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetFusedHeading();
     }
   }
@@ -442,6 +538,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns whether magnetic disturbance. */
   public boolean isMagneticDisturbance() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return ahrs().IsMagneticDisturbance();
     }
   }
@@ -449,6 +548,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns whether magnetometer calibrated. */
   public boolean isMagnetometerCalibrated() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return ahrs().IsMagnetometerCalibrated();
     }
   }
@@ -456,6 +558,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the quaternion w. */
   public float getQuaternionW() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetQuaternionW();
     }
   }
@@ -463,6 +568,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the quaternion x. */
   public float getQuaternionX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetQuaternionX();
     }
   }
@@ -470,6 +578,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the quaternion y. */
   public float getQuaternionY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetQuaternionY();
     }
   }
@@ -477,6 +588,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the quaternion z. */
   public float getQuaternionZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0f;
+      }
       return ahrs().GetQuaternionZ();
     }
   }
@@ -484,6 +598,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Resets the displacement. */
   public void resetDisplacement() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       ahrs().ResetDisplacement();
     }
   }
@@ -491,6 +608,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Updates the displacement. */
   public void updateDisplacement(float accelXG, float accelYG, int updateRateHz, boolean isMoving) {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       ahrs().UpdateDisplacement(accelXG, accelYG, updateRateHz, isMoving);
     }
   }
@@ -523,6 +643,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the board yaw axis. */
   public BoardYawAxisData getBoardYawAxis() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return new BoardYawAxisData(BoardAxis.kBoardAxisX, false);
+      }
       BoardYawAxis axis = ahrs().GetBoardYawAxis();
       try {
         int value = axis.getBoard_axis().swigValue();
@@ -542,6 +665,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the firmware version. */
   public String getFirmwareVersion() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return "";
+      }
       return ahrs().GetFirmwareVersion();
     }
   }
@@ -549,6 +675,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the actual update rate. */
   public int getActualUpdateRate() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0;
+      }
       return ahrs().GetActualUpdateRate();
     }
   }
@@ -556,6 +685,9 @@ public class VMXPiNavX implements NTSendable, AutoCloseable {
   /** Returns the requested update rate. */
   public int getRequestedUpdateRate() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return m_requestedUpdateRate;
+      }
       int rate = ahrs().GetRequestedUpdateRate();
       return rate > 0 ? rate : m_requestedUpdateRate;
     }

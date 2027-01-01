@@ -56,7 +56,8 @@ public class VMXPiTitan implements AutoCloseable {
   private static final int kPidTypePayloadSig = 0xC3;
 
   private static final int kStopRepeating = -1;
-  private static final int kKeepAlivePeriodMs = 100;
+  // Must match VMXPI_TITAN_TITAN_CAN_KEEPALIVE_MS in VMXPiTitan.h.
+  static final int kKeepAlivePeriodMs = 100;
   private static final float kRpmScale = 100.0f;
 
   private final VMXPi m_vmx;
@@ -88,7 +89,7 @@ public class VMXPiTitan implements AutoCloseable {
     }
     m_vmx = VMXPiRuntime.getVMXPi();
     synchronized (VMXPiRuntime.getLock()) {
-      if (!m_vmx.IsOpen()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
         return;
       }
       if (VMXPiRuntime.getCANReceiveStream() == 0) {
@@ -132,7 +133,7 @@ public class VMXPiTitan implements AutoCloseable {
 
   private boolean write(long canAddress, byte[] data, int periodMs) {
     synchronized (VMXPiRuntime.getLock()) {
-      if (!m_open || !m_vmx.IsOpen()) {
+      if (!m_open || m_vmx == null || !m_vmx.IsOpen()) {
         return false;
       }
       VMXCANMessage message = new VMXCANMessage();
@@ -172,7 +173,7 @@ public class VMXPiTitan implements AutoCloseable {
 
   private ReadResult readInternal(long canAddress) {
     synchronized (VMXPiRuntime.getLock()) {
-      if (!m_open || !m_vmx.IsOpen()) {
+      if (!m_open || m_vmx == null || !m_vmx.IsOpen()) {
         return null;
       }
       long stream = VMXPiRuntime.getCANReceiveStream();

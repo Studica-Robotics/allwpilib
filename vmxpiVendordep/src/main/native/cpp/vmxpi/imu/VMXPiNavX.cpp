@@ -73,21 +73,33 @@ int VMXPiNavX::GetPort() {
 
 float VMXPiNavX::GetPitch() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetPitch();
 }
 
 float VMXPiNavX::GetRoll() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRoll();
 }
 
 float VMXPiNavX::GetYaw() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetYaw();
 }
 
 float VMXPiNavX::GetCompassHeading() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetCompassHeading();
 }
 
@@ -103,41 +115,65 @@ frc::Rotation3d VMXPiNavX::GetRotation3d() {
 
 void VMXPiNavX::ZeroYaw() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return;
+  }
   m_vmx->ahrs.ZeroYaw();
 }
 
 bool VMXPiNavX::IsCalibrating() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.IsCalibrating();
 }
 
 bool VMXPiNavX::IsConnected() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.IsConnected();
 }
 
 void VMXPiNavX::Reset() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return;
+  }
   m_vmx->ahrs.Reset();
 }
 
 long VMXPiNavX::GetLastSensorTimestamp() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetLastSensorTimestamp();
 }
 
 float VMXPiNavX::GetWorldLinearAccelX() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetWorldLinearAccelX();
 }
 
 float VMXPiNavX::GetWorldLinearAccelY() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetWorldLinearAccelY();
 }
 
 float VMXPiNavX::GetWorldLinearAccelZ() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetWorldLinearAccelZ();
 }
 
@@ -151,6 +187,9 @@ void VMXPiNavX::ConfigureVelocity(bool swapAxes, bool invertX, bool invertY,
 
 float VMXPiNavX::GetVelocityX() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   float vx = m_vmx->ahrs.GetVelocityX();
   float vy = m_vmx->ahrs.GetVelocityY();
   if (m_swapAxes) {
@@ -164,6 +203,9 @@ float VMXPiNavX::GetVelocityX() {
 
 float VMXPiNavX::GetVelocityY() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   float vx = m_vmx->ahrs.GetVelocityX();
   float vy = m_vmx->ahrs.GetVelocityY();
   if (m_swapAxes) {
@@ -177,22 +219,34 @@ float VMXPiNavX::GetVelocityY() {
 
 float VMXPiNavX::GetVelocityZ() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   float vz = m_vmx->ahrs.GetVelocityZ();
   return m_invertZ ? -vz : vz;
 }
 
 float VMXPiNavX::GetDisplacementX() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetDisplacementX();
 }
 
 float VMXPiNavX::GetDisplacementY() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetDisplacementY();
 }
 
 float VMXPiNavX::GetDisplacementZ() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetDisplacementZ();
 }
 
@@ -214,11 +268,17 @@ float VMXPiNavX::GetRobotCentricVelocityZ() {
 
 double VMXPiNavX::GetAngle() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return m_angleAdjustment;
+  }
   return m_vmx->ahrs.GetAngle() + m_angleAdjustment;
 }
 
 double VMXPiNavX::GetRate() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRate();
 }
 
@@ -232,107 +292,170 @@ double VMXPiNavX::GetAngleAdjustment() {
 
 float VMXPiNavX::GetRawGyroX() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawGyroX();
 }
 
 float VMXPiNavX::GetRawGyroY() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawGyroY();
 }
 
 float VMXPiNavX::GetRawGyroZ() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawGyroZ();
 }
 
 float VMXPiNavX::GetRawAccelX() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawAccelX();
 }
 
 float VMXPiNavX::GetRawAccelY() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawAccelY();
 }
 
 float VMXPiNavX::GetRawAccelZ() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawAccelZ();
 }
 
 float VMXPiNavX::GetRawMagX() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawMagX();
 }
 
 float VMXPiNavX::GetRawMagY() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawMagY();
 }
 
 float VMXPiNavX::GetRawMagZ() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetRawMagZ();
 }
 
 float VMXPiNavX::GetBarometricPressure() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetBarometricPressure();
 }
 
 float VMXPiNavX::GetAltitude() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetAltitude();
 }
 
 bool VMXPiNavX::IsAltitudeValid() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.IsAltitudeValid();
 }
 
 float VMXPiNavX::GetFusedHeading() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetFusedHeading();
 }
 
 bool VMXPiNavX::IsMagneticDisturbance() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.IsMagneticDisturbance();
 }
 
 bool VMXPiNavX::IsMagnetometerCalibrated() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.IsMagnetometerCalibrated();
 }
 
 float VMXPiNavX::GetQuaternionW() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetQuaternionW();
 }
 
 float VMXPiNavX::GetQuaternionX() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetQuaternionX();
 }
 
 float VMXPiNavX::GetQuaternionY() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetQuaternionY();
 }
 
 float VMXPiNavX::GetQuaternionZ() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetQuaternionZ();
 }
 
 void VMXPiNavX::ResetDisplacement() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return;
+  }
   m_vmx->ahrs.ResetDisplacement();
 }
 
 void VMXPiNavX::UpdateDisplacement(float accel_x_g, float accel_y_g,
                                    int update_rate_hz, bool is_moving) {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return;
+  }
   m_vmx->ahrs.UpdateDisplacement(accel_x_g, accel_y_g, update_rate_hz,
                                  is_moving);
 }
@@ -363,6 +486,9 @@ int16_t VMXPiNavX::GetAccelFullScaleRangeG() {
 
 VMXPiNavX::BoardYawAxis VMXPiNavX::GetBoardYawAxis() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   auto axis = m_vmx->ahrs.GetBoardYawAxis();
   BoardYawAxis result{};
   result.board_axis = static_cast<BoardAxis>(axis.board_axis);
@@ -372,11 +498,17 @@ VMXPiNavX::BoardYawAxis VMXPiNavX::GetBoardYawAxis() {
 
 std::string VMXPiNavX::GetFirmwareVersion() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetFirmwareVersion();
 }
 
 int VMXPiNavX::GetActualUpdateRate() {
   std::lock_guard<std::recursive_mutex> lock{vmxpi::GetLock()};
+  if (!m_vmx || !m_vmx->IsOpen()) {
+    return {};
+  }
   return m_vmx->ahrs.GetActualUpdateRate();
 }
 

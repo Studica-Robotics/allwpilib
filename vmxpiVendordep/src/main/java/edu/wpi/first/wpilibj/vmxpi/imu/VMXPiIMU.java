@@ -19,6 +19,9 @@ public class VMXPiIMU {
   /** Returns the yaw. */
   public double getYaw() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetYaw();
     }
   }
@@ -26,6 +29,9 @@ public class VMXPiIMU {
   /** Returns the pitch. */
   public double getPitch() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetPitch();
     }
   }
@@ -33,6 +39,9 @@ public class VMXPiIMU {
   /** Returns the roll. */
   public double getRoll() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRoll();
     }
   }
@@ -40,6 +49,9 @@ public class VMXPiIMU {
   /** Returns the compass heading. */
   public double getCompassHeading() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetCompassHeading();
     }
   }
@@ -47,6 +59,9 @@ public class VMXPiIMU {
   /** Returns the fused heading. */
   public double getFusedHeading() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetFusedHeading();
     }
   }
@@ -54,6 +69,9 @@ public class VMXPiIMU {
   /** Returns the angle. */
   public double getAngle() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetAngle();
     }
   }
@@ -61,6 +79,9 @@ public class VMXPiIMU {
   /** Returns the rate. */
   public double getRate() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRate();
     }
   }
@@ -68,6 +89,9 @@ public class VMXPiIMU {
   /** Returns the quaternion w. */
   public double getQuaternionW() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetQuaternionW();
     }
   }
@@ -75,6 +99,9 @@ public class VMXPiIMU {
   /** Returns the quaternion x. */
   public double getQuaternionX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetQuaternionX();
     }
   }
@@ -82,6 +109,9 @@ public class VMXPiIMU {
   /** Returns the quaternion y. */
   public double getQuaternionY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetQuaternionY();
     }
   }
@@ -89,6 +119,9 @@ public class VMXPiIMU {
   /** Returns the quaternion z. */
   public double getQuaternionZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetQuaternionZ();
     }
   }
@@ -96,6 +129,9 @@ public class VMXPiIMU {
   /** Returns the world linear accel x. */
   public double getWorldLinearAccelX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetWorldLinearAccelX();
     }
   }
@@ -103,6 +139,9 @@ public class VMXPiIMU {
   /** Returns the world linear accel y. */
   public double getWorldLinearAccelY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetWorldLinearAccelY();
     }
   }
@@ -110,6 +149,9 @@ public class VMXPiIMU {
   /** Returns the world linear accel z. */
   public double getWorldLinearAccelZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetWorldLinearAccelZ();
     }
   }
@@ -117,6 +159,9 @@ public class VMXPiIMU {
   /** Returns the velocity x. */
   public double getVelocityX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetVelocityX();
     }
   }
@@ -124,6 +169,9 @@ public class VMXPiIMU {
   /** Returns the velocity y. */
   public double getVelocityY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetVelocityY();
     }
   }
@@ -131,6 +179,9 @@ public class VMXPiIMU {
   /** Returns the velocity z. */
   public double getVelocityZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetVelocityZ();
     }
   }
@@ -138,6 +189,9 @@ public class VMXPiIMU {
   /** Returns the displacement x. */
   public double getDisplacementX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetDisplacementX();
     }
   }
@@ -145,6 +199,9 @@ public class VMXPiIMU {
   /** Returns the displacement y. */
   public double getDisplacementY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetDisplacementY();
     }
   }
@@ -152,6 +209,9 @@ public class VMXPiIMU {
   /** Returns the displacement z. */
   public double getDisplacementZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetDisplacementZ();
     }
   }
@@ -159,6 +219,9 @@ public class VMXPiIMU {
   /** Returns the raw gyro x. */
   public double getRawGyroX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawGyroX();
     }
   }
@@ -166,6 +229,9 @@ public class VMXPiIMU {
   /** Returns the raw gyro y. */
   public double getRawGyroY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawGyroY();
     }
   }
@@ -173,6 +239,9 @@ public class VMXPiIMU {
   /** Returns the raw gyro z. */
   public double getRawGyroZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawGyroZ();
     }
   }
@@ -180,6 +249,9 @@ public class VMXPiIMU {
   /** Returns the raw accel x. */
   public double getRawAccelX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawAccelX();
     }
   }
@@ -187,6 +259,9 @@ public class VMXPiIMU {
   /** Returns the raw accel y. */
   public double getRawAccelY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawAccelY();
     }
   }
@@ -194,6 +269,9 @@ public class VMXPiIMU {
   /** Returns the raw accel z. */
   public double getRawAccelZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawAccelZ();
     }
   }
@@ -201,6 +279,9 @@ public class VMXPiIMU {
   /** Returns the raw mag x. */
   public double getRawMagX() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawMagX();
     }
   }
@@ -208,6 +289,9 @@ public class VMXPiIMU {
   /** Returns the raw mag y. */
   public double getRawMagY() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawMagY();
     }
   }
@@ -215,6 +299,9 @@ public class VMXPiIMU {
   /** Returns the raw mag z. */
   public double getRawMagZ() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawMagZ();
     }
   }
@@ -222,6 +309,9 @@ public class VMXPiIMU {
   /** Returns the barometric pressure. */
   public double getBarometricPressure() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetBarometricPressure();
     }
   }
@@ -229,6 +319,9 @@ public class VMXPiIMU {
   /** Returns the altitude. */
   public double getAltitude() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetAltitude();
     }
   }
@@ -236,6 +329,9 @@ public class VMXPiIMU {
   /** Returns the pressure. */
   public double getPressure() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetPressure();
     }
   }
@@ -243,6 +339,9 @@ public class VMXPiIMU {
   /** Returns the temp c. */
   public double getTempC() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetTempC();
     }
   }
@@ -250,6 +349,9 @@ public class VMXPiIMU {
   /** Returns whether connected. */
   public boolean isConnected() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return m_vmx.getAHRS().IsConnected();
     }
   }
@@ -257,6 +359,9 @@ public class VMXPiIMU {
   /** Returns whether calibrating. */
   public boolean isCalibrating() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return m_vmx.getAHRS().IsCalibrating();
     }
   }
@@ -264,6 +369,9 @@ public class VMXPiIMU {
   /** Returns whether moving. */
   public boolean isMoving() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return m_vmx.getAHRS().IsMoving();
     }
   }
@@ -271,6 +379,9 @@ public class VMXPiIMU {
   /** Returns whether rotating. */
   public boolean isRotating() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return m_vmx.getAHRS().IsRotating();
     }
   }
@@ -278,6 +389,9 @@ public class VMXPiIMU {
   /** Returns whether magnetic disturbance. */
   public boolean isMagneticDisturbance() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return m_vmx.getAHRS().IsMagneticDisturbance();
     }
   }
@@ -285,6 +399,9 @@ public class VMXPiIMU {
   /** Returns whether magnetometer calibrated. */
   public boolean isMagnetometerCalibrated() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return m_vmx.getAHRS().IsMagnetometerCalibrated();
     }
   }
@@ -292,6 +409,9 @@ public class VMXPiIMU {
   /** Returns whether altitude valid. */
   public boolean isAltitudeValid() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return false;
+      }
       return m_vmx.getAHRS().IsAltitudeValid();
     }
   }
@@ -299,6 +419,9 @@ public class VMXPiIMU {
   /** Returns the actual update rate. */
   public int getActualUpdateRate() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0;
+      }
       return m_vmx.getAHRS().GetActualUpdateRate();
     }
   }
@@ -306,6 +429,9 @@ public class VMXPiIMU {
   /** Returns the requested update rate. */
   public int getRequestedUpdateRate() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0;
+      }
       return m_vmx.getAHRS().GetRequestedUpdateRate();
     }
   }
@@ -313,6 +439,9 @@ public class VMXPiIMU {
   /** Returns the byte count. */
   public int getByteCount() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0;
+      }
       return (int) m_vmx.getAHRS().GetByteCount();
     }
   }
@@ -320,6 +449,9 @@ public class VMXPiIMU {
   /** Returns the update count. */
   public int getUpdateCount() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0;
+      }
       return (int) m_vmx.getAHRS().GetUpdateCount();
     }
   }
@@ -327,6 +459,9 @@ public class VMXPiIMU {
   /** Performs the zero yaw operation. */
   public void zeroYaw() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       m_vmx.getAHRS().ZeroYaw();
     }
   }
@@ -334,6 +469,9 @@ public class VMXPiIMU {
   /** Performs the reset operation. */
   public void reset() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       m_vmx.getAHRS().Reset();
     }
   }
@@ -341,6 +479,9 @@ public class VMXPiIMU {
   /** Resets the displacement. */
   public void resetDisplacement() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       m_vmx.getAHRS().ResetDisplacement();
     }
   }
@@ -348,6 +489,9 @@ public class VMXPiIMU {
   /** Performs the stop operation. */
   public void stop() {
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       m_vmx.getAHRS().Stop();
     }
   }

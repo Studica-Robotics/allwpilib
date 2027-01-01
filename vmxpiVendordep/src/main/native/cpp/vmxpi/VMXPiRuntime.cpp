@@ -4,8 +4,10 @@
 
 #include <frc/vmxpi/detail/VMXPiRuntime.h>
 
-#include <cstdio>
 #include <mutex>
+
+#include <frc/Errors.h>
+#include <frc/RobotBase.h>
 
 #include <VMXErrors.h>
 #include <VMXResourceConfig.h>
@@ -17,7 +19,14 @@ std::recursive_mutex& GetLock() {
   return lock;
 }
 
+bool IsSimulation() {
+  return frc::RobotBase::IsSimulation();
+}
+
 std::shared_ptr<VMXPi> GetSharedVMXPi() {
+  if (IsSimulation()) {
+    return nullptr;
+  }
   static std::shared_ptr<VMXPi> instance =
       std::make_shared<VMXPi>(true, 50);
   return instance;
@@ -31,7 +40,7 @@ VMXResourceHandle GetSharedI2CResource() {
                                  INVALID_VMX_RESOURCE_INDEX);
   std::call_once(initFlag, [] {
     auto vmx = GetSharedVMXPi();
-    if (!vmx->IsOpen()) {
+    if (!vmx || !vmx->IsOpen()) {
       return;
     }
     VMXErrorCode error = 0;
@@ -57,7 +66,7 @@ VMXCANReceiveStreamHandle GetSharedCANReceiveStream() {
   static bool initialized = false;
   std::call_once(initFlag, [] {
     auto vmx = GetSharedVMXPi();
-    if (!vmx->IsOpen()) {
+    if (!vmx || !vmx->IsOpen()) {
       return;
     }
     VMXErrorCode error = 0;
@@ -78,12 +87,12 @@ VMXCANReceiveStreamHandle GetSharedCANReceiveStream() {
 }
 
 void LogError(const char* context, VMXErrorCode error) {
-  std::fprintf(stderr, "VMXPi %s: %s (%d)\n", context,
-               GetVMXErrorString(error), static_cast<int>(error));
+  FRC_ReportError(frc::err::Error, "VMXPi {}: {} ({})", context,
+                  GetVMXErrorString(error), static_cast<int>(error));
 }
 
 void LogMessage(const char* context, const char* message) {
-  std::fprintf(stderr, "VMXPi %s: %s\n", context, message);
+  FRC_ReportWarning("VMXPi {}: {}", context, message);
 }
 
 }  // namespace frc::vmxpi

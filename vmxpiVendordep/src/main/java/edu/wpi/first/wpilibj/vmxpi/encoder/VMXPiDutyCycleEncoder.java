@@ -37,7 +37,7 @@ public class VMXPiDutyCycleEncoder implements AutoCloseable {
     m_expectedZero = expectedZero;
     m_vmx = VMXPiRuntime.getVMXPi();
     synchronized (VMXPiRuntime.getLock()) {
-      if (!m_vmx.IsOpen()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
         return;
       }
       PWMCaptureConfig config = new PWMCaptureConfig(1, PWMCaptureConfig.PWMCaptureTimeout.x2);
@@ -175,7 +175,7 @@ public class VMXPiDutyCycleEncoder implements AutoCloseable {
   @Override
   public void close() {
     synchronized (VMXPiRuntime.getLock()) {
-      if (m_resource >= 0 && m_vmx.IsOpen()) {
+      if (m_resource >= 0 && m_vmx != null && m_vmx.IsOpen()) {
         int[] error = new int[1];
         if (!m_vmx.getIO().DeallocateResource(m_resource, error)) {
           VMXPiRuntime.logError("DutyCycleEncoder deallocate", error[0]);

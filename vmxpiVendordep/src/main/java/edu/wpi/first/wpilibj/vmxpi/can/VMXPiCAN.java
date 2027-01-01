@@ -70,7 +70,7 @@ public class VMXPiCAN implements AutoCloseable {
   }
 
   private void send(long messageId, byte[] data, int length, int periodMs) {
-    if (!m_vmx.IsOpen()) {
+    if (m_vmx == null || !m_vmx.IsOpen()) {
       return;
     }
     int size = data == null ? 0 : Math.max(0, Math.min(length, 8));
@@ -115,7 +115,7 @@ public class VMXPiCAN implements AutoCloseable {
   }
 
   private CachedMessage poll(int apiId) {
-    if (!m_vmx.IsOpen()) {
+    if (m_vmx == null || !m_vmx.IsOpen()) {
       return null;
     }
     long stream = VMXPiRuntime.getCANReceiveStream();

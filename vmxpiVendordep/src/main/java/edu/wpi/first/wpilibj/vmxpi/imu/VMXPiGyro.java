@@ -73,6 +73,9 @@ public class VMXPiGyro implements AutoCloseable {
       return m_simRateX.get();
     }
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawGyroX();
     }
   }
@@ -87,6 +90,9 @@ public class VMXPiGyro implements AutoCloseable {
       return m_simRateY.get();
     }
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRawGyroY();
     }
   }
@@ -101,6 +107,9 @@ public class VMXPiGyro implements AutoCloseable {
       return m_simRateZ.get();
     }
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRate();
     }
   }
@@ -115,6 +124,9 @@ public class VMXPiGyro implements AutoCloseable {
       return m_simAngleX.get() - m_angleXOffset;
     }
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetRoll();
     }
   }
@@ -129,6 +141,9 @@ public class VMXPiGyro implements AutoCloseable {
       return m_simAngleY.get() - m_angleYOffset;
     }
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetPitch();
     }
   }
@@ -143,6 +158,9 @@ public class VMXPiGyro implements AutoCloseable {
       return m_simAngleZ.get() - m_angleZOffset;
     }
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return 0.0;
+      }
       return m_vmx.getAHRS().GetYaw();
     }
   }
@@ -156,6 +174,9 @@ public class VMXPiGyro implements AutoCloseable {
       return;
     }
     synchronized (VMXPiRuntime.getLock()) {
+      if (m_vmx == null || !m_vmx.IsOpen()) {
+        return;
+      }
       m_vmx.getAHRS().ZeroYaw();
     }
   }

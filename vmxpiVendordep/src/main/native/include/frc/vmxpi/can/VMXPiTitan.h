@@ -1,3 +1,7 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
 #pragma once
 
 #include <VMXPi.h>
@@ -26,10 +30,10 @@ namespace frc
  * - Any valid CAN message refreshes device "last RX" time; if no message for 200 ms → brake/coast + disabled, 10 s →
  * coast + disabled.
  * - VMXPI_TITAN_SET_MOTOR_SPEED is only applied when device is enabled (robotDisabled==0).
- * - When controlling via CAN, send commands (e.g. SetSpeed or SetTargetVelocity) at least every ~150 ms to avoid 200 ms
+ * - When controlling via CAN, send commands (e.g. SetSpeed or SetTargetVelocity) at least every ~100 ms to avoid 200 ms
  * timeout.
  */
-#define VMXPI_TITAN_TITAN_CAN_KEEPALIVE_MS 150 /* Send CAN at least this often when controlling to avoid device 200 ms timeout */
+#define VMXPI_TITAN_TITAN_CAN_KEEPALIVE_MS 100 /* Send CAN at least this often when controlling to avoid device 200 ms timeout */
 
 /* CAN API: address = VMXPI_TITAN_BASE + canID + (VMXPI_TITAN_OFFSET * index). Use GetAddress(XXX) to add canID. */
 #define VMXPI_TITAN_DISABLED_FLAG VMXPI_TITAN_BASE
